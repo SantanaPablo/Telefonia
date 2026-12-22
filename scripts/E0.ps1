@@ -24,7 +24,11 @@ $generador.GetBytes($bytes)
 $generador.Dispose()
 $env:Jwt__Key = [Convert]::ToBase64String($bytes)
 $env:InicializarDemo = 'true'
+$env:DemoLocal__Administrador__Legajo = '0001'
+$env:DemoLocal__Administrador__Nombre = 'Administrador Demo'
+$env:DemoLocal__Administrador__Correo = 'admin@example.invalid'
 $env:DemoLocal__Administrador__Clave = [guid]::NewGuid().ToString('N')
+if ($Pruebas) { $env:Swagger__Habilitado = 'true' }
 $env:ASPNETCORE_ENVIRONMENT = if ($Pruebas) { 'Testing' } else { 'Development' }
 $contenedor = docker run --rm --detach --name $nombre -p "127.0.0.1::3306" -e MYSQL_DATABASE -e MYSQL_USER -e MYSQL_PASSWORD -e MYSQL_ROOT_PASSWORD mysql:8.4
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo iniciar MySQL aislado.' }
@@ -49,7 +53,11 @@ try {
         $config.ConnectionStrings.Telefonia = $env:ConnectionStrings__Telefonia
         $config.Jwt.Key = $env:Jwt__Key
         $config.InicializarDemo = $true
-        if (!$config.DemoLocal.Administrador.Clave) { $config.DemoLocal.Administrador.Clave = $env:DemoLocal__Administrador__Clave }
+        foreach ($campo in 'Legajo', 'Nombre', 'Correo', 'Clave') {
+            if (!$config.DemoLocal.Administrador[$campo]) {
+                $config.DemoLocal.Administrador[$campo] = [Environment]::GetEnvironmentVariable("DemoLocal__Administrador__$campo")
+            }
+        }
         $config | ConvertTo-Json -Depth 10 | Set-Content $archivo -Encoding UTF8
         $mantener = $true
         Write-Host 'MySQL listo. Iniciá Telefonia.API con F5 o dotnet run --project src/Telefonia.API.'
