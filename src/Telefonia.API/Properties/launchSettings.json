@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "Telefonia.API": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:61532;http://localhost:61533"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+namespace Telefonia.Application.Rules.Acceso;
+
+public record Perfil(long Id, string Nombre, string Rol, string[] Acciones);
+public record Ingreso(Guid SesionId, DateTime VencimientoUtc, Perfil Perfil);
+
+public sealed class Permisos(ISesionRepository sesiones, IActor actor, TimeProvider reloj, Politica politica)
+{
+    public const string Admin = "Administrador";
+    public static Perfil Proyectar(Usuario usuario) => new(usuario.Id, usuario.Nombre, usuario.Rol.Nombre,
+        usuario.Rol.Nombre == Admin
+            ? ["MiCuenta", "AdministrarUsuarios", "ConsultarAuditoria"]
+            : ["MiCuenta"]);
+
+    public static bool Vigente(Sesion s, DateTime ahora, Politica p) =>
+        !s.Revocada && s.Usuario.Activo && ahora < s.InicioUtc.AddHours(p.DuracionHoras)
+        && ahora < s.ActividadUtc.AddMinutes(p.InactividadMinutos);
+
+    public async Task<Sesion> ExigirAsync(bool admin, CancellationToken ct)
+    {
+        var sesion = await sesiones.BuscarAsync(actor.SesionId, ct);
+        if (sesion is null || !Vigente(sesion, reloj.GetUtcNow().UtcDateTime, politica))
+            throw new Rechazo(Motivo.SinSesion, "Sesión inválida.");
+        if (admin && sesion.Usuario.Rol.Nombre != Admin)
+            throw new Rechazo(Motivo.Denegado, "Acceso denegado.");
+        return sesion;
+    }
+}
+
+public static class Registro
+{
+    public static EventoAcceso Evento(long? id, string accion, DateTime fecha, string resultado = "Correcto") =>
+        new() { UsuarioId = id, Evento = accion, RegistradoUtc = fecha, Resultado = resultado };
+}

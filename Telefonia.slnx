@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Telefonia.API/Telefonia.API.csproj" />
+    <Project Path="src/Telefonia.Application/Telefonia.Application.csproj" />
+    <Project Path="src/Telefonia.Domain/Telefonia.Domain.csproj" />
+    <Project Path="src/Telefonia.Infrastructure/Telefonia.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Telefonia.Application.Tests/Telefonia.Application.Tests.csproj" />
+    <Project Path="tests/Telefonia.Integration.Tests/Telefonia.Integration.Tests.csproj" />
+  </Folder>
+</Solution>

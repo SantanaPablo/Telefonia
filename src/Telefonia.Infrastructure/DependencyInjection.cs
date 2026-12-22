@@ -1,0 +1,28 @@
+using Microsoft.Extensions.DependencyInjection;
+using Telefonia.Infrastructure.Identity;
+using Telefonia.Infrastructure.Persistence;
+using Telefonia.Infrastructure.Persistence.Repositories;
+
+namespace Telefonia.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AgregarInfraestructura(this IServiceCollection services, string conexion)
+    {
+        services.AddDbContext<AppDbContext>(o => o.UseMySQL(conexion));
+
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IConsultas, Consultas>();
+        services.AddScoped<IIdentidad, Identidad>();
+
+        services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+        services.AddScoped<IRolRepository, RolRepository>();
+        services.AddScoped<ISesionRepository, SesionRepository>();
+        services.AddScoped<IEventoAccesoRepository, EventoAccesoRepository>();
+        services.AddScoped<IAuditoriaRepository, AuditoriaRepository>();
+        return services;
+    }
+
+    public static Task PrepararDemoAsync(this IServiceProvider services, CancellationToken ct) =>
+        services.GetRequiredService<AppDbContext>().Database.MigrateAsync(ct);
+}
