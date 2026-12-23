@@ -14,7 +14,8 @@ Este mapa sirve para revisar los límites de la API antes de programar. Las ruta
 | E0 | AccesoController | Sesión y credenciales propias. | La administración de otras cuentas se resuelve en Usuarios. |
 | E0 | UsuariosController | Cuentas que pueden entrar al sistema, rol y habilitación. | Un empleado destinatario puede carecer de cuenta. |
 | E0 | AuditoriaController | Consulta administrativa de cambios y accesos. | El servidor registra los eventos dentro de cada operación. |
-| E1 | ModelosController | Catálogo de marca, modelo y grupo para el alta. | En E1 alcanza con lectura de datos de prueba. |
+| E1 | MarcasController | Consulta, alta y modificación de marcas. | Gestión para escribir. |
+| E1 | ModelosController | Consulta, alta y modificación de modelos. | Marca y grupo para el alta. |
 | E1 | DispositivosController | Alta, ficha, disponibilidad, revisión y datos propios de la unidad. | Una entrega o un préstamo requiere su gestión de origen. |
 | E1 | HistorialController | Ciclo de vida por unidad y búsqueda transversal por referencia. | Solo lectura. Cada documento se abre en su módulo. |
 | E2 | EmpleadosController | Destinatarios, búsqueda por legajo y consulta de vínculos actuales. | Sin contraseña ni rol de aplicación. |
@@ -80,7 +81,13 @@ Las consultas devuelven 200 salvo indicación expresa. Las listas vacías son v�
 
 | Controller | Método y ruta | Mensaje de Application | Permiso y resultado | Reglas principales |
 |---|---|---|---|---|
-| Modelos | GET /api/modelos | ListarModelosQuery | Lectura · id, marca, modelo y grupo. | RN02, RN27 |
+| Marcas | GET /api/marcas | ListarMarcasQuery | Lectura. | RN27 |
+| Marcas | POST /api/marcas | CrearMarcaCommand | Gestión · nombre. 201. | RN29 |
+| Marcas | PUT /api/marcas/{id} | ModificarMarcaCommand | Gestión · nombre. | RN29 |
+| Modelos | GET /api/modelos | ListarModelosQuery | Lectura · id, marca, modelo y grupo. Filtro marcaId. | RN02, RN27 |
+| Modelos | POST /api/modelos | CrearModeloCommand | Gestión · marcaId, nombre y grupo. 201. | RN29 |
+| Modelos | PUT /api/modelos/{id} | ModificarModeloCommand | Gestión · marcaId, nombre y grupo. | RN29 |
+| Dispositivos | GET /api/dispositivos/opciones | ConsultarOpcionesAltaQuery | Lectura · clasificaciones y sugerencias de condición física. | RN02 |
 | Dispositivos | POST /api/dispositivos | RegistrarDispositivoCommand | Gestión · 201, ficha, movimiento de alta y referencia de operación. | RN01, RN02 |
 | Dispositivos | POST /api/dispositivos/lotes/revision | RevisarAltaDispositivosQuery | Gestión · filas válidas y errores, sin reservar IMEI. | RN01, RN02, RN30 |
 | Dispositivos | POST /api/dispositivos/lotes | RegistrarDispositivosCommand | Gestión · 201 con resultado por fila y operación común. | RN01, RN02, RN30 |
@@ -89,10 +96,10 @@ Las consultas devuelven 200 salvo indicación expresa. Las listas vacías son v�
 | Dispositivos | POST /api/dispositivos/busqueda-imei | ObtenerDispositivoPorImeiQuery | Lectura · buscar ambos IMEI exactos en todo el inventario. | RN01, RN05 |
 | Dispositivos | GET /api/dispositivos/{id} | ConsultarDispositivoQuery | Lectura · situación actual, restricciones, observaciones y acciones permitidas. | RN03, RN04, RN05 |
 | Dispositivos | POST /api/dispositivos/{id}/habilitacion | HabilitarDispositivoCommand | Gestión · pasar de revisión a disponible tras evaluar la unidad. D03. | RN02, RN03 |
-| Dispositivos | PATCH /api/dispositivos/{id}/observaciones | ActualizarObservacionesCommand | Gestión · propuesta bajo RF09 y D10. Limitar la edición a la nota de la unidad. | RN04, RN31 |
+| Dispositivos | PATCH /api/dispositivos/{id}/observaciones | ActualizarObservacionesCommand | Gestión · solo nota, con versión y motivo. | RN04, RN31 |
 | Dispositivos | POST /api/dispositivos/{id}/correcciones | CorregirDispositivoCommand | Gestión sujeta a D10 y D13. Diferida. Corrección fundada de un dato histórico específico. | RN01, RN04, RN31 |
 | Historial | GET /api/dispositivos/{id}/historial | ConsultarHistorialQuery | Lectura · movimientos por fecha efectiva e ID, con enlaces a la gestión de origen. | RN05, RN27 |
-| Historial | POST /api/historial/busqueda | BuscarGestionesQuery | Lectura · resultados por tipo e ID. Incorporar línea, legajo, SD, orden y caja al habilitar cada módulo. | RN05, RN27 |
+| Historial | POST /api/historial/busqueda | BuscarGestionesQuery | Diferida. Incorporar línea, legajo, SD, orden y caja al habilitar cada módulo. | RN05, RN27 |
 
 El prefijo compartido de ficha e historial no duplica rutas. El cliente abre la misma ficha por ID desde inventario, historial o un documento. Buscar un IMEI exacto por cuerpo evita confundir la búsqueda con filtros de lista. En la búsqueda general, una línea sin equipo devuelve una referencia de línea.
 
@@ -174,7 +181,7 @@ Los reportes devuelven una vista previa en JSON o un PDF según el formato solic
 
 | Operación | Entrada de negocio | Qué controla el handler | Respuesta que usa React |
 |---|---|---|---|
-| RegistrarDispositivo | Modelo, IMEI principal, propietario, condición, uso permitido y evaluación de aptitud de F01. Secundario, interno, Fecha Claro y observaciones si se conocen. Si se conoce, motivo de disponibilidad. | Resolver marca y grupo desde el modelo. Verificar ambos IMEI en ambas posiciones. Aplicar la decisión de aptitud de F01 y registrar el alta. | Identificador, ficha, estado resultante, movimiento inicial y operación. |
+| RegistrarDispositivo | Modelo, IMEI principal, propietario, condición y evaluación. Uso opcional solo en revisión. Secundario, Fecha Claro, condición física, motivo y observaciones si se conocen. | Resolver marca y grupo desde el modelo. Verificar ambos IMEI en ambas posiciones. Aplicar F01. | Número interno generado (dispositivoId), ficha, estado resultante, movimiento inicial y operación. |
 | ConsultarDispositivo | ID del equipo. | Aplicar alcance del perfil y resolver vínculos vigentes. | Modelo, grupo, IMEI, interno, propietario, Fecha Claro, condición, uso, estado, responsable actual y anterior, línea en uso, observaciones, motivo de disponibilidad vigente y acciones permitidas. |
 | ConsultarHistorial | ID, página y tamaño. | Ordenar por fecha efectiva e ID. Relacionar cada movimiento con su propia gestión. | Total y movimientos con estado previo y posterior, responsable, uso de línea, motivo y referencias permitidas. |
 | ActualizarObservaciones | Texto nuevo, motivo de corrección si cambia un valor existente y referencia de versión leída. | Controlar edición concurrente. Conservar anterior, nuevo, autor y momento sin generar una entrega o un cambio de estado. | Nota vigente y versión actualizada. El detalle administrativo se consulta por Auditoría. |

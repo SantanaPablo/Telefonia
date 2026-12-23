@@ -29,15 +29,25 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<long?>("CuentaId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("Referencia");
+
+                    b.Property<long?>("DispositivoId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("MarcaId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ModeloId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Modulo")
                         .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<Guid>("OperacionId")
                         .HasColumnType("char(36)");
-
-                    b.Property<long>("Referencia")
-                        .HasColumnType("bigint");
 
                     b.Property<DateTime>("RegistradoUtc")
                         .HasColumnType("datetime(6)");
@@ -47,10 +57,15 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OperacionId")
-                        .IsUnique();
+                    b.HasIndex("CuentaId");
 
-                    b.HasIndex("Referencia");
+                    b.HasIndex("DispositivoId");
+
+                    b.HasIndex("MarcaId");
+
+                    b.HasIndex("ModeloId");
+
+                    b.HasIndex("OperacionId");
 
                     b.HasIndex("RegistradoUtc");
 
@@ -86,6 +101,64 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                     b.ToTable("AuditoriaDetalle", (string)null);
                 });
 
+            modelBuilder.Entity("Telefonia.Domain.Entidades.Dispositivo", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CondicionFisica")
+                        .HasColumnType("longtext");
+
+                    b.Property<byte>("CondicionStock")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<byte>("EstadoOperativo")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<DateOnly?>("FechaClaro")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ImeiPrincipal")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("varchar(15)");
+
+                    b.Property<string>("ImeiSecundario")
+                        .HasMaxLength(15)
+                        .HasColumnType("varchar(15)");
+
+                    b.Property<long>("ModeloId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("longtext");
+
+                    b.Property<byte>("Propietario")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<byte?>("UsoPermitido")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImeiPrincipal")
+                        .IsUnique();
+
+                    b.HasIndex("ImeiSecundario")
+                        .IsUnique();
+
+                    b.HasIndex("ModeloId");
+
+                    b.HasIndex("EstadoOperativo", "UsoPermitido");
+
+                    b.ToTable("Dispositivo", (string)null);
+                });
+
             modelBuilder.Entity("Telefonia.Domain.Entidades.EventoAcceso", b =>
                 {
                     b.Property<long>("Id")
@@ -113,6 +186,103 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("EventoAcceso", (string)null);
+                });
+
+            modelBuilder.Entity("Telefonia.Domain.Entidades.Marca", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("varchar(180)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Marca", (string)null);
+                });
+
+            modelBuilder.Entity("Telefonia.Domain.Entidades.Modelo", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Grupo")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("varchar(180)");
+
+                    b.Property<long>("MarcaId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("varchar(180)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MarcaId");
+
+                    b.ToTable("Modelo", (string)null);
+                });
+
+            modelBuilder.Entity("Telefonia.Domain.Entidades.Movimiento", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ClaveReintento")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<long>("DispositivoId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte?>("EstadoAnterior")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<byte>("EstadoNuevo")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Fila")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Huella")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Motivo")
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("OperacionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<long>("UsuarioId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DispositivoId", "FechaUtc");
+
+                    b.HasIndex("OperacionId", "Fila")
+                        .IsUnique();
+
+                    b.HasIndex("UsuarioId", "ClaveReintento")
+                        .IsUnique();
+
+                    b.ToTable("Movimiento", (string)null);
                 });
 
             modelBuilder.Entity("Telefonia.Domain.Entidades.Rol", b =>
@@ -238,9 +408,23 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                 {
                     b.HasOne("Telefonia.Domain.Entidades.Usuario", "Cuenta")
                         .WithMany()
-                        .HasForeignKey("Referencia")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .HasForeignKey("CuentaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Telefonia.Domain.Entidades.Dispositivo", "Dispositivo")
+                        .WithMany()
+                        .HasForeignKey("DispositivoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Telefonia.Domain.Entidades.Marca", "Marca")
+                        .WithMany()
+                        .HasForeignKey("MarcaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Telefonia.Domain.Entidades.Modelo", "Modelo")
+                        .WithMany()
+                        .HasForeignKey("ModeloId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Telefonia.Domain.Entidades.Usuario", "Usuario")
                         .WithMany()
@@ -248,6 +432,12 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Cuenta");
+
+                    b.Navigation("Dispositivo");
+
+                    b.Navigation("Marca");
+
+                    b.Navigation("Modelo");
 
                     b.Navigation("Usuario");
                 });
@@ -261,6 +451,17 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Telefonia.Domain.Entidades.Dispositivo", b =>
+                {
+                    b.HasOne("Telefonia.Domain.Entidades.Modelo", "Modelo")
+                        .WithMany()
+                        .HasForeignKey("ModeloId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Modelo");
+                });
+
             modelBuilder.Entity("Telefonia.Domain.Entidades.EventoAcceso", b =>
                 {
                     b.HasOne("Telefonia.Domain.Entidades.Usuario", "Usuario")
@@ -269,6 +470,34 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Telefonia.Domain.Entidades.Modelo", b =>
+                {
+                    b.HasOne("Telefonia.Domain.Entidades.Marca", "Marca")
+                        .WithMany()
+                        .HasForeignKey("MarcaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Marca");
+                });
+
+            modelBuilder.Entity("Telefonia.Domain.Entidades.Movimiento", b =>
+                {
+                    b.HasOne("Telefonia.Domain.Entidades.Dispositivo", "Dispositivo")
+                        .WithMany("Movimientos")
+                        .HasForeignKey("DispositivoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Telefonia.Domain.Entidades.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Dispositivo");
                 });
 
             modelBuilder.Entity("Telefonia.Domain.Entidades.Sesion", b =>
@@ -296,6 +525,11 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Telefonia.Domain.Entidades.Auditoria", b =>
                 {
                     b.Navigation("Detalles");
+                });
+
+            modelBuilder.Entity("Telefonia.Domain.Entidades.Dispositivo", b =>
+                {
+                    b.Navigation("Movimientos");
                 });
 #pragma warning restore 612, 618
         }

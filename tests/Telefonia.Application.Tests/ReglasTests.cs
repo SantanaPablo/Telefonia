@@ -57,6 +57,17 @@ public class ReglasTests
         Assert.Equal(Motivo.Denegado, e.Motivo);
     }
 
+    [Fact]
+    public async Task ConsultaNoPuedeRevisarAltasAunqueOmitaLaApi()
+    {
+        var doble = new Doble();
+        var permisos = new Permisos(doble, doble, TimeProvider.System, PoliticaSesion);
+        var handler = new Telefonia.Application.UseCases.Dispositivos.Queries.RevisarAltaDispositivos
+            .RevisarAltaDispositivosHandler(permisos, null!, null!);
+        var error = await Assert.ThrowsAsync<Rechazo>(() => handler.Handle(new([]), default));
+        Assert.Equal(Motivo.Denegado, error.Motivo);
+    }
+
     private class Doble : ISesionRepository, IActor
     {
         public Guid SesionId => Guid.Empty;

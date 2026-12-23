@@ -1,5 +1,7 @@
 # Telefonía · Arquitectura y decisiones de desarrollo
 
+La [guía de E1](E1.md) documenta el esquema de inventario, el control cruzado de IMEI, los reintentos y las referencias de auditoría por tipo de entidad. El número interno de la unidad es dispositivoId.
+
 La [implementación de E0](E0.md) usa JWT Bearer, sesiones revocables en servidor y auditoría relacional con cabecera y detalle. El esquema lógico inicial se conserva como antecedente.
 
 **Diseño para el MVP** · 22 de diciembre de 2026 · [Análisis funcional](ANALISIS_FUNCIONAL.md) · [Historias](Telefonia_Historias_MVP.md)
@@ -296,7 +298,7 @@ El [borrador MySQL](modelo/Telefonia_relaciones_v2.sql) y el [diagrama editable]
 
 | Caso adicional | Límite de v2 y decisión necesaria |
 |---|---|
-| Aptitud y observaciones | El uso permitido de v2 es obligatorio. Resolver el caso de uso desconocido antes de migrar. Vincular el motivo de disponibilidad al ingreso a stock. Preservar la nota de la ficha y las de cada documento por separado según F01. |
+| Aptitud y observaciones | E1 admite uso sin definir únicamente en revisión. El motivo de disponibilidad pertenece al ingreso a stock. La nota de la ficha y las de cada documento se conservan por separado según F01. |
 | Versiones y reintentos | Definir dónde se conserva la versión leída, cómo se detectan cambios de contenido y cómo recuperar una confirmación con la misma clave. Probar la carrera entre peticiones iguales. |
 | Correcciones y auditoría | Un movimiento de estado no guarda por sí solo el valor previo de cualquier campo. Diseñar el registro de correcciones y del operador antes de aceptar ediciones. |
 | Devolución y reparación | `Entrega.fechaDevolucion` se refiere al anterior. Acordar cómo representar una devolución independiente, la resolución de la orden y el retorno a Claro mediante vigencias y movimientos. Evitar reutilizar fechas con otro significado. |

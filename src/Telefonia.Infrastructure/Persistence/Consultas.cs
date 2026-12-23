@@ -23,9 +23,11 @@ internal sealed class Consultas(AppDbContext db) : IConsultas
         if (legajo != null) q = q.Where(x => x.Usuario!.Legajo == legajo);
         if (modulo != null) q = q.Where(x => x.Modulo == modulo);
         if (accion != null) q = q.Where(x => x.Accion == accion);
-        if (referencia.HasValue) q = q.Where(x => x.Referencia == referencia);
+        if (referencia.HasValue) q = q.Where(x => (x.CuentaId ?? x.MarcaId ?? x.ModeloId ?? x.DispositivoId) == referencia);
         return q.OrderByDescending(x => x.Id).Select(x => new Cambio(x.OperacionId, x.UsuarioId,
-            x.RegistradoUtc, x.Modulo, x.Accion, x.Referencia,
+            x.RegistradoUtc, x.Modulo, x.Accion,
+            x.CuentaId.HasValue ? "Usuario" : x.MarcaId.HasValue ? "Marca" : x.ModeloId.HasValue ? "Modelo" : "Dispositivo",
+            (x.CuentaId ?? x.MarcaId ?? x.ModeloId ?? x.DispositivoId)!.Value,
             x.Detalles.Select(d => new Detalle(d.Campo, d.Antes, d.Despues)).ToList())).ToListAsync(ct);
     }
 

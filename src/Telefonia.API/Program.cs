@@ -34,7 +34,9 @@ foreach (var tipo in typeof(Permisos).Assembly.GetTypes().Where(t => t.IsClass &
     foreach (var contrato in tipo.GetInterfaces().Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IHandler<,>)))
         services.AddScoped(contrato, tipo);
 
-services.AddControllers();
+services.AddControllers().AddJsonOptions(options =>
+    options.JsonSerializerOptions.Converters.Add(
+        new System.Text.Json.Serialization.JsonStringEnumConverter(allowIntegerValues: false)));
 services.AddAuthorization();
 services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {

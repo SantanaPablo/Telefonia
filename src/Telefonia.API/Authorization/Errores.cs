@@ -6,6 +6,11 @@ public sealed class Errores(RequestDelegate next)
     {
         contexto.Response.Headers.CacheControl = "no-store";
         try { await next(contexto); }
+        catch (Telefonia.Application.Rules.Inventario.RevisionRechazada e)
+        {
+            contexto.Response.StatusCode = e.Conflicto ? 409 : 400;
+            await contexto.Response.WriteAsJsonAsync(e.Revision);
+        }
         catch (Rechazo e)
         {
             contexto.Response.StatusCode = e.Motivo switch

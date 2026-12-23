@@ -33,7 +33,7 @@ public interface IEventoAccesoRepository { void Agregar(EventoAcceso evento); }
 
 public record Ficha(long Id, string Legajo, string Nombre, string Correo, string Rol, bool Activo);
 public record Detalle(string Campo, string? Antes, string? Despues);
-public record Cambio(Guid OperacionId, long? UsuarioId, DateTime RegistradoUtc, string Modulo, string Accion, long Referencia, List<Detalle> Detalles);
+public record Cambio(Guid OperacionId, long? UsuarioId, DateTime RegistradoUtc, string Modulo, string Accion, string Entidad, long Referencia, List<Detalle> Detalles);
 public record AccesoDto(long? UsuarioId, DateTime RegistradoUtc, string Evento, string Resultado);
 
 public interface IConsultas

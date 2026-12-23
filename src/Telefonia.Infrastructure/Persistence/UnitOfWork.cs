@@ -10,7 +10,8 @@ internal sealed class UnitOfWork(AppDbContext db) : IUnitOfWork, IAsyncDisposabl
     public async Task IniciarAsync(CancellationToken ct)
     {
         transaccion = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
-        // Punto de exclusión común para las escrituras de cuentas y comprobantes de E0.
+        // Serializar antes de validar permisos y buscar IMEI, incluso cuando todavía no existen.
+        // El importador deberá entrar por la misma unidad de trabajo.
         await db.Set<Rol>().FromSqlRaw("SELECT * FROM Rol WHERE Id = 1 FOR UPDATE").ToListAsync(ct);
     }
 

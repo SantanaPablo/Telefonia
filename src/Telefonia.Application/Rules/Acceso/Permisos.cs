@@ -6,10 +6,22 @@ public record Ingreso(Guid SesionId, DateTime VencimientoUtc, Perfil Perfil);
 public sealed class Permisos(ISesionRepository sesiones, IActor actor, TimeProvider reloj, Politica politica)
 {
     public const string Admin = "Administrador";
+    public const string Gestion = Admin + ",Operador";
+    public static bool PuedeGestionar(Usuario usuario) => usuario.Rol.Nombre is Admin or "Operador";
+
+    public async Task<Usuario> InventarioAsync(bool escritura, CancellationToken ct)
+    {
+        var usuario = (await ExigirAsync(false, ct)).Usuario;
+        if (!PuedeGestionar(usuario) && (escritura || usuario.Rol.Nombre != "Consulta"))
+            throw new Rechazo(Motivo.Denegado, "Acceso denegado.");
+        return usuario;
+    }
     public static Perfil Proyectar(Usuario usuario) => new(usuario.Id, usuario.Nombre, usuario.Rol.Nombre,
         usuario.Rol.Nombre == Admin
-            ? ["MiCuenta", "AdministrarUsuarios", "ConsultarAuditoria"]
-            : ["MiCuenta"]);
+            ? ["MiCuenta", "AdministrarUsuarios", "ConsultarAuditoria", "ConsultarInventario", "GestionarCatalogos", "GestionarInventario"]
+            : PuedeGestionar(usuario)
+                ? ["MiCuenta", "ConsultarInventario", "GestionarCatalogos", "GestionarInventario"]
+                : ["MiCuenta", "ConsultarInventario"]);
 
     public static bool Vigente(Sesion s, DateTime ahora, Politica p) =>
         !s.Revocada && s.Usuario.Activo && ahora < s.InicioUtc.AddHours(p.DuracionHoras)

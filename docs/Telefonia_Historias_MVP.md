@@ -1,5 +1,9 @@
 # Telefonía móvil · Historias para la primera versión
 
+## Estado de E1 en el backend
+
+La [guía de inventario](E1.md) cubre HU01–05, HU43, HU46 y la consulta del historial inicial. HU44 incorpora búsqueda y filtros en la API. La navegación, el pegado de IMEI en pantalla y la prueba PA17 quedan para React. Los equipos propios sin IMEI se tratarán con las líneas en E2.
+
 ## Estado de E0 en el backend
 
 Se implementaron HU40, HU41, HU42, HU43 y HU45 para la API de desarrollo. La [guía de E0](E0.md) describe el alcance y la ejecución. Quedan para React el menú, las acciones visibles por rol y el comportamiento del navegador tras cerrar sesión. HU44 y las operaciones de inventario siguen fuera de E0.
@@ -17,7 +21,7 @@ Cada etapa termina con una demostración verificable. Se conservan los identific
 | Etapa | Historias agrupadas | Resultado de la demostración |
 |---|---|---|
 | E0 · Preparación y acceso | HU40–43 y HU45 | Crear la base de la solución, validar proveedor de prueba, acceso y roles. Preparar auditoría. Registrar diferencias con v2. |
-| E1 · Inventario | Bloque 1, consulta de alta del 4, HU43 y HU44 | Registrar una unidad sin empleado, encontrarla por ambos IMEI y ver un solo movimiento inicial. |
+| E1 · Inventario | Bloque 1, consulta de alta del 4, HU43, HU44 y HU46 | Registrar una unidad sin empleado, encontrarla por ambos IMEI y ver un solo movimiento inicial. Revisar y confirmar altas por lote. |
 | E2 · Personas y líneas | Bloque 2 | Consultar al empleado con su línea y plan sin inventariar su teléfono personal. |
 | E3 · Entrega e historial | Bloques 3 y 4 | Completar en mano la primera demo. Probar reversión y doble entrega. Despacho sujeto a D05. |
 | E4 · Recambio y reparación | Bloques 5 y 6 | Probar las dos ramas del guion funcional, incluidas las fechas de préstamo. |
@@ -223,7 +227,7 @@ Usar los datos de la sección 6 del análisis funcional. Ejecutar cada caso desd
 | PA31 · E1 | Abrir la ficha por ambos IMEI, con y sin observaciones, con perfiles de Operador y Consulta. | Mismo ID, datos visibles permitidos, espacio para la nota y acceso al historial en todos los estados. Consultar no agrega movimientos. |
 | PA32 · E1 | Registrar un equipo para préstamo pendiente de evaluación y buscarlo. | Aparece en inventario completo. Tras habilitar, aparece para préstamo y sigue fuera de las entregas permanentes. |
 | PA33 · E1 | Registrar por lote dos equipos con notas distintas. | Cada ficha muestra solo su propia observación. La nota general y el motivo de disponibilidad pueden coexistir. |
-| PA34 · E1 diferida | Editar una nota tras habilitar D10 y D13. Dos operadores parten de la misma versión. | El segundo recibe 409. La primera modificación conserva antes, después, motivo, instante y autor. No se genera un movimiento físico. |
+| PA34 · E1 | Editar la observación general de una ficha. Dos operadores parten de la misma versión. | El segundo recibe 409. La primera modificación conserva antes, después, motivo, instante y autor. No se genera un movimiento físico. Las correcciones históricas siguen diferidas. |
 | PA35 · E2 | Desasignar A sin equipo instalado. | Cierra únicamente la titularidad de A. En la demo conserva el plan. Sin movimientos de equipo ni baja de servicio implícita. |
 | PA36 · E3 | Mantener el teléfono y sustituir A por B del mismo empleado. Repetir desde la situación inicial con B de otra persona. | Éxito íntegro en el primer caso. Conflicto sin cambios en el segundo. El historial de entrega sigue mostrando A. |
 | PA37 · E3 | Abrir entrega desde la fila y desde el lote para un equipo solo apto para préstamo. | Advertencia visible y rechazo de modalidad permanente también en API. |

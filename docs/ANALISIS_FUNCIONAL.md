@@ -200,7 +200,9 @@ Robo y extravío dejan la unidad fuera de disponibilidad sin devolución física
 2. Seleccionar modelo y propietario. Registrar los identificadores, condición y uso permitido. Completar los datos opcionales solo si se conocen. La compra queda para otra etapa.
 3. Confirmar el alta y el movimiento inicial. Una unidad apta queda visible en disponibles aunque no tenga línea. Si la aptitud es dudosa, mantenerla fuera del stock entregable hasta su revisión.
 
-#### Decisión de disponibilidad · propuesta para probar D03
+#### Decisión de disponibilidad · E1
+
+El número interno único es el dispositivoId autogenerado. Los equipos de ARSA y Claro se clasifican como nuevos, usados o reacondicionados. Muleto describe el uso permitido para préstamo. La condición física admite texto libre y sugerencias. Un equipo propio sin IMEI queda fuera del inventario. En E2 se registrará la línea del empleado y el modelo informado del teléfono propio, sin asignarle un activo.
 
 En la pantalla de alta el operador elige confirmar para el uso indicado o dejar la unidad en revisión. La elección expresa la evaluación del equipo. Application calcula la transición aplicable. No hace falta agregar una columna de estado libre al Excel ni una marca de color.
 
@@ -213,7 +215,7 @@ En la pantalla de alta el operador elige confirmar para el uso indicado o dejar 
 | Ya entregado o prestado | Fuera de disponibles. | Consultar responsable, fecha e historial. Se conserva la restricción de uso del equipo. |
 | Dato heredado sin identificación suficiente | Fila observada en el migrador. | Conciliar antes de crear un vínculo o inventar un IMEI. |
 
-Si todavía no se conoce el uso permitido, el SQL v2 exige un valor. Antes de migrar se debe resolver su representación. Para la prueba se puede usar una unidad cuyo uso permitido sea conocido y cuya aptitud física esté pendiente. No asignar «Ambos» como valor por defecto.
+E1 admite uso pendiente únicamente en revisión. Si el equipo ya no se puede usar, permanece en revisión hasta definir reparación o baja. «Ambos» habilita elegir entre préstamo y entrega permanente en momentos distintos. No se asigna por defecto.
 
 #### De quién es cada observación
 
@@ -409,9 +411,9 @@ No es necesario hacer una entrevista previa para la primera demo. Mostrar el cas
 
 | ID | Qué mostrar | Decisión pendiente y tratamiento provisional |
 |---|---|---|
-| D01 | Ficha con Fecha Claro vacía | Definir qué hecho representa y cómo calcular el período de uso. Conservar lo informado sin calcular vencimientos. |
+| D01 | Fecha Claro | Fecha de entrega del equipo por Claro. Opcional y sin cálculos de garantía ni vencimiento. |
 | D02 | Número sin empleado identificado | Validar si existen números sin titular, si ya tienen plan o pueden quedar instalados en stock. Distinguir reserva de uso efectivo, entrega sin línea y cantidad simultánea por equipo. No inferir relaciones por el número escrito. |
-| D03 | Un usado marcado en amarillo y «No, muleto» | Validar la evaluación de F01, restricciones de destinatario y uso permitido cuando falta información. No automatizar por color. |
+| D03 | Aptitud y uso | Aplicar F01. Solo muleto, permanente o ambos. El uso sin definir solo se admite en revisión. Sin inferencias por color. |
 | D04 | Original en reparación y B prestado | Validar responsabilidad durante la reparación, cierre por irreparable y autorización para dejar B permanente. Probar las alternativas del guion. |
 | D05 | Envío con guía y sin acuse | Acordar cuándo pasa la responsabilidad y cómo registrar recepción. La primera demostración confirma solo entregas en mano. |
 | D06 | Muleto de Claro sin IMEI o sustituido durante la orden | Resolver identificación y cantidad de préstamos por gestión. No inventar IMEI ni reemplazar el historial anterior. |

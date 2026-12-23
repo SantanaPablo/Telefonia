@@ -72,7 +72,7 @@ Cada fila corresponde a una acción autorizada. Cuando falla una condición se r
 | Regla | Situación y operación | Resultado y rechazo |
 |---|---|---|
 | RN01 | Alta con modelo conocido, propietario y uno o dos IMEI de 15 dígitos. | Conservar ceros. Rechazar valores iguales, duplicados en otra posición, en otra ficha o dentro del lote. Una unidad, un alta y una ficha. |
-| RN02 | Alta evaluada o unidad en revisión. | Apta para el uso confirmado pasa a Disponible. Aptitud dudosa queda En revisión. Si falta definir el uso, no asumir «Ambos». Ver D03 y el límite del SQL v2. |
+| RN02 | Alta evaluada o unidad en revisión. | Apta para el uso confirmado pasa a Disponible. Aptitud dudosa queda En revisión. Solo en revisión se admite uso sin definir. No asumir «Ambos». Ver D03. |
 | RN03 | Se consulta si admite entrega o préstamo. | Exigir disponibilidad real, aptitud, uso compatible y ausencia de una relación incompatible. Dar la misma respuesta en la ficha, la lista filtrada y la confirmación para los mismos hechos. Mostrar observaciones completas. |
 | RN04 | Se edita una nota o corrige un dato. | Identificar campo, autor, momento, motivo y valores anterior y nuevo. Rechazar versión obsoleta. Una nota no cambia estado ni aptitud. Corrección histórica sujeta a D10 y D13. |
 | RN05 | Búsqueda por IMEI o referencia histórica. | Resolver ambos IMEI al mismo ID sin filtrar por disponibilidad. Abrir la operación por su ID. Una SD compartida no identifica por sí sola una entrega. |
