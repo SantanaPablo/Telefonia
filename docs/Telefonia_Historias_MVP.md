@@ -1,8 +1,12 @@
 # Telefonía móvil · Historias para la primera versión
 
+## Estado de E2 en el backend
+
+La [guía de empleados, líneas y planes](E2.md) cubre HU06–11 y los supuestos de la demo. PA04, PA35 y PA45 se verificaron por HTTP con MySQL aislado. La responsabilidad de equipos y la conservación de la entrega original en PA36 corresponden a E3.
+
 ## Estado de E1 en el backend
 
-La [guía de inventario](E1.md) cubre HU01–05, HU43, HU46 y la consulta del historial inicial. HU44 incorpora búsqueda y filtros en la API. La navegación, el pegado de IMEI en pantalla y la prueba PA17 quedan para React. Los equipos propios sin IMEI se tratarán con las líneas en E2.
+La [guía de inventario](E1.md) cubre HU01–05, HU43, HU46 y la consulta del historial inicial. HU44 incorpora búsqueda y filtros en la API. La navegación, el pegado de IMEI en pantalla y la prueba PA17 quedan para React. Los equipos propios sin IMEI se tratan con las líneas en E2.
 
 ## Estado de E0 en el backend
 
@@ -97,10 +101,11 @@ Como operador quiero registrar una unidad y encontrarla por IMEI para saber si p
 
 Como operador quiero administrar el número de un empleado aunque hoy use su propio teléfono.
 
-- [ ] Puedo identificar al empleado por legajo y registrar una línea corporativa sin ingresar el IMEI de su teléfono personal.
-- [ ] El plan corresponde a la línea. Cambiar el plan conserva el anterior con su vigencia y mantiene al responsable.
-- [ ] Al cambiar de responsable se cierra la asignación anterior. Un empleado puede tener varias líneas.
-- [ ] Agregar B no cierra la asignación de A. Al desasignar A se puede retirar o reemplazar por B si está habilitada para el mismo empleado. La entrega original se conserva. D02 define el tratamiento comercial del número sin titular.
+- [x] Puedo identificar al empleado por legajo y registrar una línea corporativa sin ingresar el IMEI de su teléfono personal.
+- [x] Puedo desactivar al empleado solo cuando ya no tenga líneas asignadas. Conservo su ficha, legajo e historial y no modifico cuentas de acceso ni registro devoluciones implícitas.
+- [x] El plan corresponde a la línea. Cambiar el plan conserva el anterior con su vigencia y mantiene al responsable.
+- [x] Al cambiar de responsable se cierra la asignación anterior. Un empleado puede tener varias líneas.
+- [x] Agregar B no cierra la asignación de A. Al desasignar A se puede retirar o reemplazar por B si está habilitada para el mismo empleado. D02 deja pendiente el tratamiento comercial del número sin titular. La conservación de la entrega original se verifica en E3.
 
 ### 3. Entregar y asignar en una sola acción · HU12, HU13, HU18, HU20
 
@@ -170,7 +175,7 @@ Cada Command o Query se resuelve con un handler propio en Application. Los casos
 | Bloque y flujo | Commands | Queries | Reglas y dudas a revisar |
 |---|---|---|---|
 | 1 · F01 | RegistrarDispositivoCommand, HabilitarDispositivoCommand, ActualizarObservacionesCommand, CorregirDispositivoCommand | ListarDisponiblesQuery, ObtenerDispositivoPorImeiQuery, ConsultarDispositivoQuery | RF01–03, RF07–09. D01, D03, D10. |
-| 2 · F02 | RegistrarEmpleadoCommand, RegistrarLineaCommand, AsignarLineaCommand, DesasignarLineaCommand, CambiarUsoLineaCommand, CambiarPlanCommand | ConsultarLineasEmpleadoQuery, ConsultarHistorialLineaQuery | RF04–06. D02. |
+| 2 · F02 | RegistrarEmpleadoCommand, DesactivarEmpleadoCommand, RegistrarLineaCommand, AsignarLineaCommand, DesasignarLineaCommand, CambiarUsoLineaCommand, CambiarPlanCommand | ConsultarLineasEmpleadoQuery, ConsultarHistorialLineaQuery | RF04–06. D02. |
 | 3 · F03 | RegistrarEntregaCommand, RegistrarDespachoCommand | ConsultarEntregaQuery, ListarEntregasQuery | RF03–08. D02, D05. |
 | 4 · F07 | Ninguno | ConsultarHistorialQuery, BuscarGestionesQuery | RF07, RF09–10. D10. |
 | 5 · F04 | RegistrarDevolucionCommand, RegistrarResultadoAnteriorCommand | ListarDevolucionesPendientesQuery | RF03, RF05–09. D09. |

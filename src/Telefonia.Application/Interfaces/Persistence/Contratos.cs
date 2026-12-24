@@ -28,7 +28,11 @@ public interface ISesionRepository
     Task RevocarAsync(long usuarioId, CancellationToken ct);
 }
 
-public interface IAuditoriaRepository { void Agregar(Auditoria cambio); }
+public interface IAuditoriaRepository
+{
+    void Agregar(Auditoria cambio);
+    Task<Auditoria?> ReintentoAsync(long usuarioId, string clave, CancellationToken ct);
+}
 public interface IEventoAccesoRepository { void Agregar(EventoAcceso evento); }
 
 public record Ficha(long Id, string Legajo, string Nombre, string Correo, string Rol, bool Activo);

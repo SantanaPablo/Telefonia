@@ -14,6 +14,14 @@ internal sealed class AuditoriaConfiguration : IEntityTypeConfiguration<Auditori
         b.HasOne(x => x.Dispositivo).WithMany().HasForeignKey(x => x.DispositivoId);
         b.HasMany(x => x.Detalles).WithOne().HasForeignKey(x => x.AuditoriaId);
         b.HasIndex(x => x.OperacionId);
+        b.Property(x => x.ClaveReintento).HasMaxLength(64);
+        b.Property(x => x.Huella).HasMaxLength(64);
+        b.HasIndex(x => x.UsuarioId);
+        b.HasIndex(x => new { x.UsuarioId, x.ClaveReintento }).IsUnique();
+        b.HasOne(x => x.Empleado).WithMany().HasForeignKey(x => x.EmpleadoId);
+        b.HasOne(x => x.Prestador).WithMany().HasForeignKey(x => x.PrestadorId);
+        b.HasOne(x => x.Plan).WithMany().HasForeignKey(x => x.PlanId);
+        b.HasOne(x => x.Linea).WithMany().HasForeignKey(x => x.LineaId);
         b.HasIndex(x => x.RegistradoUtc);
     }
 }

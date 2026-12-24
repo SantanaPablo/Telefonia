@@ -1,5 +1,11 @@
 # Telefonía · Arquitectura y decisiones de desarrollo
 
+La [guía de E2](E2.md) cubre empleados, prestadores, planes y líneas. La migración `PersonasLineasE2` agrega siete entidades y referencias de auditoría a Empleado, Prestador, PlanServicio y Linea. Los borradores v2 quedan como referencia.
+
+Los handlers de escritura de E2 comparten el inicio de la unidad de trabajo, la autorización, el control de reintentos y el guardado con auditoría en `UseCases/Lineas/Escritura.cs`. Cada handler aplica su operación. `Rules/Lineas` concentra las validaciones y proyecciones comunes. La clave de reintento y la huella se guardan como resúmenes en la auditoría principal. El reemplazo comparte la operación con la auditoría de la segunda línea.
+
+La unidad de trabajo de MySQL conserva el bloqueo común de E0 y E1 antes de consultar las vigencias y el empleado. Esto serializa también escrituras independientes. Los índices únicos protegen legajo, número e inicio por línea en cada relación. Para validar intervalos completos se requiere que todos los escritores pasen por Application y la misma unidad de trabajo. Un proveedor futuro deberá implementar el bloqueo dentro de Infrastructure.
+
 La [guía de E1](E1.md) documenta el esquema de inventario, el control cruzado de IMEI, los reintentos y las referencias de auditoría por tipo de entidad. El número interno de la unidad es dispositivoId.
 
 La [implementación de E0](E0.md) usa JWT Bearer, sesiones revocables en servidor y auditoría relacional con cabecera y detalle. El esquema lógico inicial se conserva como antecedente.
@@ -218,7 +224,6 @@ El SQL v2 y los diagramas que lo acompañan conservan las 17 tablas operativas. 
 ```mermaid
 erDiagram
     ROL ||--o{ USUARIO : autoriza
-    EMPLEADO o|--o| USUARIO : vincula
     USUARIO ||--o{ AUDITORIA : realiza
     USUARIO o|--o{ EVENTO_ACCESO : identifica
     ROL {
@@ -232,7 +237,6 @@ erDiagram
         string correoNormalizado UK
         string passwordHash
         bigint rolId FK
-        bigint empleadoId FK
         bool activo
     }
     AUDITORIA {
@@ -256,7 +260,7 @@ erDiagram
     }
 ```
 
-- Usuario es una cuenta. Empleado es una persona con líneas o equipos. `empleadoId` es opcional y único cuando está presente. Verificar correspondencia de legajo al vincular. La cuenta conserva su correo de acceso validado aunque cambie el correo del inventario. Ante discrepancia, revisar y evitar sincronización implícita.
+- Usuario es una cuenta. Empleado es una persona con líneas o equipos. E2 los mantiene independientes incluso si coincide el legajo. No se vinculan ni sincronizan. Ver [decisiones de E2](PROPUESTA_E2.md) para las diferencias con el modelo v2.
 - El hash representa el dato gestionado por el componente de identidad para cuentas locales activadas. No programar criptografía propia. Si se usa ASP.NET Core Identity, reutilizar sus mecanismos de hashing con sal individual, verificación, restablecimiento y revocación. No devolver entidades de identidad desde los endpoints. Usar DTO de salida con lista explícita de atributos permitidos.
 - Auditoria representa cambios confirmados. `operacionId` agrupa cabecera y detalle, por ejemplo una caja y sus unidades. Guardar el ID de la entidad, acción, autor y fecha UTC del servidor. Para una corrección guardar el motivo y los valores modificados permitidos. Una alta puede carecer de valor anterior. Mostrar el instante en la zona horaria del usuario. Conservar separado el momento efectivo del hecho.
 - EventoAcceso admite actor desconocido en un ingreso fallido. Los accesos rechazados se conservan de forma independiente. Evitar serializar objetos completos, peticiones, secretos, tokens de sesión y datos personales innecesarios. La aplicación carece de opciones para editar o borrar auditorías. Definir con el responsable el plazo de conservación y permisos de lectura.

@@ -74,7 +74,7 @@ Boceto para la demostración con datos ficticios. Se ve la cuenta de un administ
 | Nombre y correo institucional | Nombre visible y correo obligatorio, validado y único entre cuentas tras normalización. El correo no interviene en el ingreso. |
 | Contraseña | El administrador asigna la clave inicial y puede restablecer la de otra cuenta. Se guarda un hash seguro. La ficha nunca muestra la contraseña ni su hash. |
 | Rol y estado de acceso | Un rol vigente por cuenta y estado activo o inactivo. Los permisos exactos se validan con el sector. |
-| Vínculo con Empleado | Opcional. Asociar explícitamente una coincidencia comprobada. Registrar una línea o importar empleados nunca concede acceso al sistema. |
+| Relación con Empleado | En E2 son independientes aun si coincide el legajo. Registrar una línea o un empleado nunca concede acceso al sistema. |
 
 **Matriz inicial para la demo** · Se proponen tres perfiles con permisos fijos. Mantener el criterio de un rol por usuario de Aerotech. La asignación del rol se administra en la ficha. No se requiere un editor de permisos para la primera versión.
 
@@ -109,7 +109,7 @@ Los nombres siguientes corresponden a los ejemplos revisados. La columna central
 | Emisión del permiso, Nro de Orden, Costo s/impuestos, Cobrado en FC, CECO, Retiro equipo, Observaciones y Reportes técnicos Claro | permiso, orden, costoSinImp, cobradoFC, ceco, retiro, notas e informe | Preservar el costo de esa gestión y los datos informados. Un costo desconocido se distingue de cero. |
 | SCRAP · Caja y Fecha de despacho del encabezado | CajaScrap | Una fecha para el lote. La caja abierta se reconoce por no tener despacho registrado. |
 | Orden, Marca, IMEI /datos, Usuario y Observación | DetalleScrap y referencia al dispositivo | Orden es la posición dentro de la caja. El usuario del listado requiere validación. Guardar el texto si no se logra identificar la unidad. |
-| SharePoint · Legajo, usuario, email, cargo, sector, base, gerencia, CECO y cabecera | Empleado y ContextoEmpleado | Referencia para completar datos y consultar el contexto de cada período. Evitar sobrescribir el pasado con el sector actual. |
+| SharePoint · Legajo, usuario, email, cargo, sector, base, gerencia, CECO y cabecera | Empleado y datos laborales | E2 excluye el CECO de la ficha laboral. Para E4 se propone ingresarlo manualmente en la reparación o garantía cuando corresponda, sin deducirlo de la gerencia. |
 | SharePoint · Nro. Línea, Servicio, Prestador, Equipo, Nro IMEI e IMEI eSim | Linea, PlanServicio, Prestador, LineaPlan, Modelo y Dispositivo | Validar equivalencias. Dos IMEI no prueban dos líneas activas. El estado de SharePoint requiere una equivalencia explícita. |
 | SharePoint · ID, información, descripción, comentarios, creado, vista, tipo y ruta | Referencia de origen para una futura conciliación | No trasladar metadatos del listado a formularios operativos ni interpretar la fecha de creación como entrega. |
 
@@ -141,7 +141,7 @@ Las cardinalidades muestran toda la historia. Para una fecha concreta se toman l
 | RF03 · Disponibilidad | Ofrecer la unidad para una acción solo si su estado y uso lo permiten y no tiene otra salida, asignación incompatible, reparación o descarte activo. El historial continúa visible aunque no sea entregable. |
 | RF04 · Línea y plan | La línea tiene número y plan por vigencia. El empleado puede tener varias líneas. Para la demo, una línea tiene como máximo un titular y un plan por instante. Cambiar uno conserva el otro. |
 | RF05 · Responsabilidad | Una unidad tiene como máximo un responsable vigente. El empleado puede conservar el original y recibir otro temporalmente. Un dispositivo en stock puede carecer de línea y empleado. |
-| RF06 · Uso de línea | El vínculo físico se abre o cierra explícitamente. Para la demo se usa una línea en un equipo a la vez. La cantidad simultánea por dispositivo sigue pendiente. Al cambiar de titular, resolver el vínculo anterior sin trasladarlo automáticamente. |
+| RF06 · Uso de línea | El vínculo físico se abre o cierra explícitamente. Para la demo cada línea se usa en un equipo a la vez. Un equipo puede usar varias líneas simultáneamente. Al cambiar de titular, resolver el vínculo anterior sin trasladarlo automáticamente. |
 | RF07 · Trazabilidad | Todo hecho que afecta un equipo registra su fecha efectiva, tipo, estado resultante, anterior cuando existe y vínculo a la operación. El historial de plan o titular se obtiene de sus vigencias aun sin equipo. |
 | RF08 · Integridad | Una sola confirmación por operación. Ante rechazo o falla, se conserva la situación previa completa. Si dos operadores eligen la misma unidad, uno confirma y el otro recibe un conflicto y puede actualizar la lista. |
 | RF09 · Correcciones | Preservar el valor previo, el motivo y la identidad del operador. Separar fecha efectiva de momento de registro. Definir el soporte técnico antes de habilitar correcciones. No completar a mano datos técnicos de auditoría. |
@@ -233,9 +233,13 @@ E1 admite uso pendiente únicamente en revisión. Si el equipo ya no se puede us
 
 ### F02 · Empleado, línea y plan
 
+Ver [decisiones de E2](PROPUESTA_E2.md). La línea tiene un número textual único de diez dígitos como 1144445555 y estado de servicio Activa, Suspendida o Baja. El prestador actual es Claro y se admiten otros. El plan se identifica por prestador y nombre de servicio. En la demo puede asignarse después del alta. El uso personal se declara sin IMEI ni alta de activo y se conserva el modelo informado como descripción opcional.
+
 Identificar al empleado por legajo. Buscar o registrar el número y su plan. Abrir la asignación de la línea al empleado con la fecha efectiva. Si usa un teléfono personal, se puede consultar su línea sin registrar el teléfono en el inventario. La ausencia de dispositivo corporativo por sí sola tampoco demuestra que use uno propio.
 
-Para un cambio de plan, cerrar el período anterior y abrir el nuevo en el mismo instante. Para un cambio de titular, revisar el uso en equipo y los períodos afectados. Rechazar solapamientos y fechas invertidas. Los cambios de sector o base se resuelven con el contexto vigente en la fecha consultada.
+La baja de Empleado es lógica mediante Activo. Si conserva al menos una línea asignada, rechazar la baja. Una vez cerradas las asignaciones vigentes, conservar la ficha y el historial al desactivarlo. El estado de Usuario es independiente. En E3, las entregas, asignaciones de dispositivos y devoluciones permitirán comprobar si quedó un equipo pendiente. La baja del empleado no genera una devolución.
+
+Para un cambio de plan, cerrar el período anterior y abrir el nuevo en el mismo instante. Para un cambio de titular, revisar el uso en equipo y los períodos afectados. Rechazar solapamientos y fechas invertidas. Actualizar el sector del empleado directamente, sin mantener períodos de pertenencia. Conservar la auditoría del cambio.
 
 #### Cambio de línea sin cambio de equipo · ejemplo para D02
 
@@ -412,7 +416,7 @@ No es necesario hacer una entrevista previa para la primera demo. Mostrar el cas
 | ID | Qué mostrar | Decisión pendiente y tratamiento provisional |
 |---|---|---|
 | D01 | Fecha Claro | Fecha de entrega del equipo por Claro. Opcional y sin cálculos de garantía ni vencimiento. |
-| D02 | Número sin empleado identificado | Validar si existen números sin titular, si ya tienen plan o pueden quedar instalados en stock. Distinguir reserva de uso efectivo, entrega sin línea y cantidad simultánea por equipo. No inferir relaciones por el número escrito. |
+| D02 | Número sin empleado identificado | Para la demo admitir números sin titular y conservar plan y estado al desasignar. Confirmar esta práctica, el alta sin plan y la instalación en stock. Se admiten varias líneas por equipo. No inferir relaciones por el número escrito. |
 | D03 | Aptitud y uso | Aplicar F01. Solo muleto, permanente o ambos. El uso sin definir solo se admite en revisión. Sin inferencias por color. |
 | D04 | Original en reparación y B prestado | Validar responsabilidad durante la reparación, cierre por irreparable y autorización para dejar B permanente. Probar las alternativas del guion. |
 | D05 | Envío con guía y sin acuse | Acordar cuándo pasa la responsabilidad y cómo registrar recepción. La primera demostración confirma solo entregas en mano. |

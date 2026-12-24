@@ -1,5 +1,7 @@
 # Telefonía · Mapa de controllers y contratos HTTP
 
+**Backend E0–E2** · Swagger incluye 52 operaciones, 21 de ellas en [E2](E2.md). Las etapas posteriores siguen como propuestas.
+
 **E0 implementada** · [Guía de ejecución](E0.md). El ingreso devuelve el JWT en el encabezado Authorization y el perfil en el cuerpo. Se exponen 14 operaciones.
 
 **Propuesta de diseño · 22 de diciembre de 2026**  
@@ -19,6 +21,8 @@ Este mapa sirve para revisar los límites de la API antes de programar. Las ruta
 | E1 | DispositivosController | Alta, ficha, disponibilidad, revisión y datos propios de la unidad. | Una entrega o un préstamo requiere su gestión de origen. |
 | E1 | HistorialController | Ciclo de vida por unidad y búsqueda transversal por referencia. | Solo lectura. Cada documento se abre en su módulo. |
 | E2 | EmpleadosController | Destinatarios, búsqueda por legajo y consulta de vínculos actuales. | Sin contraseña ni rol de aplicación. |
+| E2 | PrestadoresController | Alta, edición y listado de prestadores. | Sin prestador implícito. |
+| E2 | PlanesController | Alta, edición y listado por prestador. | La vigencia de un plan sobre un número corresponde a Lineas. |
 | E2 | LineasController | Número, plan, titularidad, desasignación y uso físico independiente. | Durante una entrega o reparación, el propio trámite resuelve el traslado. |
 | E3 | EntregasController | Entrega en mano, recambio y variante de envío al empleado. | Un despacho de caja de SCRAP pertenece a CajasScrap. |
 | E3 | PendientesController | Bandeja y contador a partir de trámites abiertos. | Se resuelve el trámite de origen. Sin marca manual de completado. |
@@ -109,15 +113,23 @@ El prefijo compartido de ficha e historial no duplica rutas. El cliente abre la 
 |---|---|---|---|---|
 | Empleados | POST /api/empleados/busqueda | BuscarEmpleadosQuery | Lectura · legajo textual o nombre. | RN06, RN27 |
 | Empleados | POST /api/empleados | RegistrarEmpleadoCommand | Gestión · 201, empleado sin crear acceso. | RN06 |
-| Empleados | GET /api/empleados/{id} | ConsultarEmpleadoQuery | Lectura · ficha y equipos a cargo, con límites por rol. | RN06, RN27 |
+| Empleados | PUT /api/empleados/{id} | EditarEmpleadoCommand | Gestión · reemplazar datos actuales y auditar cambios. | RN06, RN29 |
+| Empleados | POST /api/empleados/{id}/desactivacion | DesactivarEmpleadoCommand | Gestión · 204, baja lógica auditada. 409 si conserva titularidades vigentes. | RN06, RN29 |
+| Empleados | GET /api/empleados/{id} | ConsultarEmpleadoQuery | Lectura · ficha e historial de titularidades, con límites por rol. Equipos a cargo en E3. | RN06, RN27 |
 | Empleados | GET /api/empleados/{id}/lineas | ConsultarLineasEmpleadoQuery | Lectura · líneas vigentes, plan y equipo en uso si se conoce. | RN06, RN07, RN10 |
 | Lineas | GET /api/lineas | ListarLineasQuery | Lectura · todas, con titular o sin asignar. | RN07, RN09 |
 | Lineas | GET /api/lineas/{id} | ConsultarLineaQuery | Lectura · número, prestador, plan, titular y uso actual. | RN07, RN09, RN10 |
-| Lineas | GET /api/lineas/planes | ListarPlanesQuery | Lectura · catálogo de prueba por prestador. | RN09 |
-| Lineas | POST /api/lineas | RegistrarLineaCommand | Gestión · 201. Alta con asignación inicial opcional según D02. | RN06, RN07, RN09 |
+| Prestadores | GET /api/prestadores | ListarPrestadoresQuery | Lectura · catálogo paginado. | RN09 |
+| Prestadores | POST /api/prestadores | RegistrarPrestadorCommand | Gestión · 201. | RN09, RN29 |
+| Prestadores | PUT /api/prestadores/{id} | EditarPrestadorCommand | Gestión · actualizar nombre. | RN09, RN29 |
+| Planes | GET /api/lineas/planes | ListarPlanesQuery | Lectura · catálogo por prestador. | RN09 |
+| Planes | POST /api/planes | RegistrarPlanCommand | Gestión · 201, prestador y nombre de servicio. | RN09, RN29 |
+| Planes | PUT /api/planes/{id} | EditarPlanCommand | Gestión · actualizar catálogo. | RN09, RN29 |
+| Lineas | PUT /api/lineas/{id}/estado | CambiarEstadoLineaCommand | Gestión · solo estado del servicio. | RN09, RN29 |
+| Lineas | POST /api/lineas | RegistrarLineaCommand | Gestión · 201. En la demo, plan inicial y titular opcionales e independientes según D02. | RN06, RN07, RN09 |
 | Lineas | POST /api/lineas/{id}/asignaciones | AsignarLineaCommand | Gestión · primera asignación o transferencia explícita con titular anterior verificado. | RN07, RN08, RN10 |
 | Lineas | POST /api/lineas/{id}/desasignacion | DesasignarLineaCommand | Gestión · cerrar titularidad y resolver el uso anterior. Mantener el plan en la demo. | RN08, RN09, RN10 |
-| Lineas | POST /api/lineas/{id}/cambios-plan | CambiarPlanCommand | Gestión · cerrar el plan anterior y abrir el nuevo sin modificar al titular. | RN09, RN10 |
+| Lineas | POST /api/lineas/{id}/cambios-plan | CambiarPlanCommand | Gestión · abrir la primera vigencia o cerrar el plan anterior y abrir el nuevo sin modificar al titular. | RN09, RN10 |
 | Lineas | POST /api/lineas/{id}/cambios-uso | CambiarUsoLineaCommand | Gestión · instalación, retiro o traslado independiente de otra gestión. | RN08, RN10 |
 | Lineas | GET /api/lineas/{id}/historial | ConsultarHistorialLineaQuery | Lectura · vigencias de titular, plan y uso físico. | RN09, RN10, RN27 |
 

@@ -9,7 +9,9 @@ public sealed class Permisos(ISesionRepository sesiones, IActor actor, TimeProvi
     public const string Gestion = Admin + ",Operador";
     public static bool PuedeGestionar(Usuario usuario) => usuario.Rol.Nombre is Admin or "Operador";
 
-    public async Task<Usuario> InventarioAsync(bool escritura, CancellationToken ct)
+    public Task<Usuario> InventarioAsync(bool escritura, CancellationToken ct) => OperativoAsync(escritura, ct);
+
+    public async Task<Usuario> OperativoAsync(bool escritura, CancellationToken ct)
     {
         var usuario = (await ExigirAsync(false, ct)).Usuario;
         if (!PuedeGestionar(usuario) && (escritura || usuario.Rol.Nombre != "Consulta"))
@@ -18,10 +20,10 @@ public sealed class Permisos(ISesionRepository sesiones, IActor actor, TimeProvi
     }
     public static Perfil Proyectar(Usuario usuario) => new(usuario.Id, usuario.Nombre, usuario.Rol.Nombre,
         usuario.Rol.Nombre == Admin
-            ? ["MiCuenta", "AdministrarUsuarios", "ConsultarAuditoria", "ConsultarInventario", "GestionarCatalogos", "GestionarInventario"]
+            ? ["MiCuenta", "AdministrarUsuarios", "ConsultarAuditoria", "ConsultarInventario", "GestionarCatalogos", "GestionarInventario", "ConsultarLineas", "GestionarLineas", "ConsultarEmpleados", "GestionarEmpleados"]
             : PuedeGestionar(usuario)
-                ? ["MiCuenta", "ConsultarInventario", "GestionarCatalogos", "GestionarInventario"]
-                : ["MiCuenta", "ConsultarInventario"]);
+                ? ["MiCuenta", "ConsultarInventario", "GestionarCatalogos", "GestionarInventario", "ConsultarLineas", "GestionarLineas", "ConsultarEmpleados", "GestionarEmpleados"]
+                : ["MiCuenta", "ConsultarInventario", "ConsultarLineas", "ConsultarEmpleados"]);
 
     public static bool Vigente(Sesion s, DateTime ahora, Politica p) =>
         !s.Revocada && s.Usuario.Activo && ahora < s.InicioUtc.AddHours(p.DuracionHoras)

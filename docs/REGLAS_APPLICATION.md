@@ -79,13 +79,15 @@ Cada fila corresponde a una acción autorizada. Cuando falla una condición se r
 
 ### F02 · Empleados y líneas
 
+Implementación del [backend E2](E2.md) en `Rules/Lineas/Fichas.cs` y `Vigencias.cs`. Los handlers de Empleados verifican el legajo y las asignaciones antes de la baja. Los de Lineas verifican fechas, titular anterior, retiros y reemplazos. El historial de la ficha identifica los números que tuvo el empleado, incluso tras la baja. Los períodos abiertos o con cierre futuro se controlan al desactivar para evitar titularidades pendientes sobre un empleado inactivo. Las pruebas se encuentran en `LineasTests.cs` de Application e Integration.
+
 | Regla | Situación y operación | Resultado y rechazo |
 |---|---|---|
-| RN06 | Empleado identificado por legajo textual. | Admitir línea sin equipo corporativo, incluido el uso de equipo propio. Registrar empleado no crea cuenta ni activo personal. Un dato incompleto no prueba que use teléfono propio. |
+| RN06 | Empleado identificado por legajo textual. | Admitir línea sin equipo corporativo, incluido el uso de equipo propio. Registrar empleado no crea cuenta ni activo personal. Un dato incompleto no prueba que use teléfono propio. Impedir la baja lógica con titularidad vigente. Revalidar el estado del empleado al asignar o transferir una línea. Conservar las relaciones históricas. |
 | RN07 | Agregar un número o transferirlo. | Agregar B deja A intacta. Una transferencia explícita cierra la titularidad anterior y resuelve el uso físico previo. Rechazar períodos incompatibles. |
 | RN08 | Retirar una línea, desasignarla o cambiarla. | Retirar cierra el uso físico. Desasignar cierra la titularidad y resuelve cualquier uso vigente. El reemplazo debe estar habilitado para el mismo empleado y libre de conflicto. Si falla, conservar A. El equipo mantiene su responsable. |
 | RN09 | Cambio de plan, titularidad o uso. | El plan pertenece al número. Cambiarlo cierra el período anterior y abre el siguiente sin cambiar al empleado. En la demo desasignar conserva el plan. «Sin titular» no significa «disponible para contratar» ni «dada de baja». D02. |
-| RN10 | Cambio con fecha efectiva T. | Usar períodos con inicio incluido y fin excluido. Si uno termina en T y otro comienza en T, solo el nuevo está vigente en T. Validar todo el intervalo afectado. Para la demo se admite un uso físico por equipo y línea a la vez. Dos IMEI no determinan esa cantidad. D02. |
+| RN10 | Cambio con fecha efectiva T. | Usar períodos con inicio incluido y fin excluido. Si uno termina en T y otro comienza en T, solo el nuevo está vigente en T. Validar todo el intervalo afectado. Un equipo puede usar varias líneas simultáneamente. Para la demo una línea se usa en un equipo a la vez. No inferir capacidad por cantidad de IMEI. |
 
 ### F03 y F04 · Entrega, recambio y devolución
 
@@ -103,7 +105,7 @@ Cada fila corresponde a una acción autorizada. Cuando falla una condición se r
 |---|---|---|
 | RN16 | Se abre una orden sobre un original asignado, disponible o en revisión por falla confirmada. | Rechazar otra reparación abierta incompatible. En reparación queda fuera del stock. Si tenía responsable se conserva en la demo. Registrar falla, período informado y línea al ingreso. Cerrar uso solo al informar retiro o traslado. |
 | RN17 | Se presta un muleto al ingresar o más tarde. | Elegir otra unidad disponible y apta para préstamo. Abrir asignación temporal al empleado. Resolver el traslado de línea únicamente si se produce. Conservar historias separadas y referencia común. |
-| RN18 | Se completa la gestión técnica o económica. | Separar cobertura de origen del muleto. Conservar permiso, retiro, CECO, costo, facturación, observación e informe. Costo desconocido difiere de cero. Evitar calcular antigüedad desde una Fecha Claro sin validar. D01. |
+| RN18 | Se completa la gestión técnica o económica. | Separar cobertura de origen del muleto. Conservar el CECO informado en la gestión. En E4 evaluar la carga manual para reparaciones y garantías, sin inferirlo de la gerencia. Preservar permiso, retiro, costo, facturación, observación e informe. Costo desconocido difiere de cero. Evitar calcular antigüedad desde una Fecha Claro sin validar. D01. |
 | RN19 | Se registra diagnóstico reparado. | Si falta devolver el original, mantenerlo fuera de circulación. Cuando vuelve al responsable, recuperar la situación asignada. Si regresa a stock, evaluar aptitud. No cerrar un préstamo ni reinstalar una línea por inferencia. |
 | RN20 | Se resuelve como irreparable. | En D04 se propone cerrar la responsabilidad del original y pasar a revisión de destino. Confirmar descarte en otra acción. Un préstamo puede seguir abierto. No despachar automáticamente el original. |
 | RN21 | Cierre de préstamo por orden. | Si B vuelve, cerrar la temporal y evaluar B. Si se autoriza su permanencia y la unidad lo permite, cerrar temporal y abrir permanente en el mismo instante. Si L sigue en B, conservar el uso. Rechazar permanencia sin autorización o de un equipo destinado solo a préstamo. |
