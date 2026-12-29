@@ -1,8 +1,12 @@
 # Telefonía móvil · Historias para la primera versión
 
+## Estado de E4.1 en el backend
+
+La [guía de devoluciones, incidentes y traspasos](E4_1.md) incluye la matriz de acciones por rol para el cliente y ejemplos de Swagger. El bloque 5 y las devoluciones de HU47 comprenden recepción independiente, recambio, lotes y préstamos independientes. Las decisiones I1–I3 incorporan el traspaso definitivo de línea o equipo, por separado o juntos. Los préstamos asociados a órdenes, reparaciones y garantías corresponden a E4.2.
+
 ## Estado de E3 en el backend
 
-La [guía de entregas](E3.md) cubre los bloques 3 y 4, las consultas de HU44 y las entregas de HU47. La API diferencia la salida en mano, el despacho y la recepción manual. En E3 se conserva la responsabilidad al dar de baja al empleado y se calculan los pendientes. La resolución de devoluciones y el registro de traspasos definitivos a particulares quedan propuestos para E4. La corrección de guía de PA21 espera D13. La navegación y el estado de pantalla corresponden a React.
+La [guía de entregas](E3.md) cubre los bloques 3 y 4, las consultas de HU44 y las entregas de HU47. La API diferencia la salida en mano, el despacho y la recepción manual. En E3 se conserva la responsabilidad al dar de baja al empleado y se calculan los pendientes. Las devoluciones y los traspasos definitivos se resuelven en E4.1. La corrección de guía de PA21 espera D13. La navegación y el estado de pantalla corresponden a React.
 
 ## Estado de E2 en el backend
 
@@ -32,7 +36,8 @@ Cada etapa termina con una demostración verificable. Se conservan los identific
 | E1 · Inventario | Bloque 1, consulta de alta del 4, HU43, HU44 y HU46 | Registrar una unidad sin empleado, encontrarla por ambos IMEI y ver un solo movimiento inicial. Revisar y confirmar altas por lote. |
 | E2 · Personas y líneas | Bloque 2 | Consultar al empleado con su línea y plan sin inventariar su teléfono personal. |
 | E3 · Entrega e historial | Bloques 3 y 4 | Completar en mano la primera demo. Probar reversión y doble entrega. Despacho y recepción manual según D05. |
-| E4 · Recambio y reparación | Bloques 5 y 6 | Probar las dos ramas del guion funcional, incluidas las fechas de préstamo. |
+| E4.1 · Devoluciones, incidentes y traspasos | Bloque 5, HU47 e I1–I3 | Resolver la asignación, preservar el historial y verificar los pendientes. |
+| E4.2 · Reparación y garantía | Bloque 6 y HU48 | Probar las dos ramas del guion funcional, incluidas las fechas de préstamo. |
 | E5 · SCRAP y documentación | Bloques 7 y 8 | Preparar una caja, previsualizar, despachar y recuperar el contenido desde el historial. |
 
 El orden E0 a E5 permite entregar una función completa por vez. La importación real y la integración con SharePoint quedan fuera de esta secuencia.
@@ -69,7 +74,7 @@ El operador puede trabajar sobre varias unidades en una sola acción desde las p
 | Historia | Operación | Criterio de aceptación | Etapa |
 |---|---|---|---|
 | HU46 | Cargar varias unidades del mismo modelo. | Pegar IMEI, revisar duplicados, completar los datos comunes y confirmar las unidades revisadas. Una ficha y un alta por unidad. | E1 |
-| HU47 | Entregar varios equipos y registrar devoluciones en grupo. | Conservar destinatario, línea y resultado por unidad. Cada entrega o devolución queda identificada. Probar también destinatarios distintos. | E3 entregas y E4 devoluciones |
+| HU47 | Entregar varios equipos y registrar devoluciones en grupo. | Conservar destinatario, línea y resultado por unidad. Cada entrega o devolución queda identificada. Probar también destinatarios distintos. | E3 entregas y E4.1 devoluciones |
 | HU48 | Iniciar varias gestiones de reparación. | Cada equipo tiene su orden y falla. Los gastos y préstamos se mantienen separados. | E4 |
 | HU49 | Incorporar varias unidades a una caja. | Revisar aptitud e IMEI repetidos. Se confirma el contenido antes de despacharlo. El comprobante coincide con el detalle final. | E5 |
 | HU50 | Imprimir una selección o todo el listado filtrado. | Se distingue el alcance y se muestra el total. La impresión de la caja despachada contiene todas sus unidades. | E5 |
@@ -132,7 +137,7 @@ Como operador quiero buscar un equipo por cualquiera de sus IMEI y reconstruir s
 
 - [x] Al buscar el IMEI veo el alta y la entrega en orden cronológico, con fecha, responsable y referencia a la SD.
 - [x] Puedo llegar a la misma gestión desde empleado, número de línea y SD. Al incorporar reparaciones también se busca por orden.
-- [ ] Si el equipo se devuelve, la entrega conserva el usuario y la condición de aquel momento. El último responsable surge del historial.
+- [x] Si el equipo se devuelve, la entrega conserva el usuario y la condición de aquel momento. El último responsable surge del historial.
 
 **Prueba de la primera demostración.** Elena tiene una línea con plan de 10 GB y usa un teléfono propio. Se le entrega un equipo corporativo por una SD ficticia. Buscar el IMEI debe mostrar la entrega y buscar el número debe devolver a Elena con el mismo plan. Intentar entregar ese IMEI por segunda vez debe fallar.
 
@@ -142,9 +147,9 @@ Como operador quiero buscar un equipo por cualquiera de sus IMEI y reconstruir s
 
 Como operador quiero entregar un reemplazo y seguir el equipo anterior hasta conocer su destino.
 
-- [ ] Una misma SD permite consultar ambos IMEI. Si se desconoce el resultado, el anterior queda pendiente hasta registrar su devolución, robo o extravío.
-- [ ] La devolución conserva fecha, motivo y destino. El equipo vuelve al stock únicamente cuando corresponde. Robo o extravío no generan una fecha de devolución ficticia.
-- [ ] Un equipo recuperado para préstamos se puede consultar como muleto incluso cuando está prestado. Solo se ofrece para entregar si está disponible.
+- [x] Una misma SD permite consultar ambos IMEI. Si se desconoce el resultado, el anterior queda pendiente hasta registrar su devolución, robo o extravío.
+- [x] La devolución conserva fecha, motivo y destino. El equipo vuelve al stock únicamente cuando corresponde. Robo o extravío no generan una fecha de devolución ficticia.
+- [x] Un equipo recuperado para préstamos se puede consultar como muleto incluso cuando está prestado. Solo se ofrece para entregar si está disponible.
 
 ### 6. Reparar sin perder de vista el préstamo · HU24, HU25, HU26, HU27, HU28, HU29, HU30
 
@@ -182,7 +187,7 @@ Cada Command o Query se resuelve con un handler propio en Application. Los casos
 | 2 · F02 | RegistrarEmpleadoCommand, DesactivarEmpleadoCommand, RegistrarLineaCommand, AsignarLineaCommand, DesasignarLineaCommand, CambiarUsoLineaCommand, CambiarPlanCommand | ConsultarLineasEmpleadoQuery, ConsultarHistorialLineaQuery | RF04–06. D02. |
 | 3 · F03 | RegistrarEntregaCommand, RegistrarDespachoCommand, RegistrarRecepcionCommand | ConsultarEntregaQuery, ListarEntregasQuery | RF03–08. D02, D05. |
 | 4 · F07 | Ninguno | ConsultarHistorialQuery, BuscarGestionesQuery | RF07, RF09–10. D10. |
-| 5 · F04 | RegistrarDevolucionCommand, RegistrarResultadoAnteriorCommand | ListarDevolucionesPendientesQuery | RF03, RF05–09. D09. |
+| 5 · F04 | RegistrarDevolucionCommand, RegistrarDevolucionesCommand, RegistrarIncidenteCommand, RegistrarRecuperacionCommand, RegistrarTraspasoCommand | ListarDevolucionesPendientesQuery | RF03, RF05–09. D09. |
 | 6 · F05 | IniciarReparacionCommand, ActualizarGestionReparacionCommand, RegistrarPrestamoCommand, ResolverReparacionCommand, CerrarPrestamoCommand | ConsultarReparacionQuery, ListarReparacionesQuery | RF03–08. D01, D04, D06. |
 | 7 · F06 | DerivarAScrapCommand, CrearCajaCommand, AgregarEquiposACajaCommand, RetirarEquipoDeCajaCommand, DespacharCajaCommand | ListarCajasQuery, ConsultarCajaQuery | RF03, RF07–10. D07. |
 | 8 · F07 | Ninguno para previsualizar o reimprimir | ObtenerListadoCajaQuery | RF10. D07, D08. |

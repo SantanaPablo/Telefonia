@@ -25,7 +25,9 @@ public abstract class ConfirmarEntregas<T>(Permisos permisos, IUnitOfWork unidad
             var anteriores = recibir.HasValue
                 ? new List<Entrega> { (await entregas.ParaRecibirAsync(recibir.Value, ct))! }
                 : await entregas.OperacionAsync(previo.OperacionId, ct);
-            return Resultado(previo.OperacionId, anteriores, recibir.HasValue);
+            return Resultado(previo.OperacionId, anteriores, recibir.HasValue,
+                recibir.HasValue ? null : Solicitud(m, null),
+                previo.Detalles.Any(x => x.Campo == "AnteriorResuelto"));
         }
 
         Entrega? envio = null;
@@ -44,7 +46,7 @@ public abstract class ConfirmarEntregas<T>(Permisos permisos, IUnitOfWork unidad
             try
             {
                 var equipo = await preparacion.IdentificarAsync(s, ct);
-                filas.Add(await preparacion.PrepararAsync(s, equipo, recibir.HasValue, ct));
+                filas.Add(await preparacion.PrepararAsync(s, equipo, recibir.HasValue, ct, envio?.AsignacionAnteriorId));
             }
             catch (Rechazo e) { throw new Rechazo(e.Motivo, $"Fila {filas.Count + 1}: {e.Message}"); }
         }
@@ -61,7 +63,7 @@ public abstract class ConfirmarEntregas<T>(Permisos permisos, IUnitOfWork unidad
             var e = envio ?? new Entrega
             {
                 OperacionId = operacion, Fila = orden, EmpleadoId = s.EmpleadoId, Dispositivo = equipo,
-                AnteriorId = s.AnteriorId, LineaId = s.LineaId, UsoAnteriorId = s.UsoAnteriorId, UsuarioId = actor.Id,
+                AsignacionAnteriorId = fila.AsignacionAnteriorId, AnteriorId = s.AnteriorId, LineaId = s.LineaId, UsoAnteriorId = s.UsoAnteriorId, UsuarioId = actor.Id,
                 Sd = string.IsNullOrWhiteSpace(s.Sd) ? null : s.Sd.Trim(), FechaSalida = fila.Fecha,
                 Medio = (byte)s.Medio, Modalidad = (byte)s.Modalidad, CondicionStock = equipo.CondicionStock,
                 CondicionFisica = equipo.CondicionFisica, Guia = s.Guia, Notas = s.Notas
@@ -81,7 +83,16 @@ public abstract class ConfirmarEntregas<T>(Permisos permisos, IUnitOfWork unidad
                     if (fila.Uso != null) fila.Uso.Hasta = fila.Fecha;
                     fila.Linea.Usos.Add(new() { Dispositivo = equipo, Desde = fila.Fecha });
                 }
-                if (fila.Anterior != null)
+                if (fila.Devolucion is { } devolucion)
+                {
+                    var cierre = Rules.Devoluciones.Cierres.Adicional(new RegistroCambio
+                    {
+                        UsuarioId = actor.Id, OperacionId = operacion, RegistradoUtc = reloj.GetUtcNow().UtcDateTime
+                    }, "RegistrarDevolucion", "Devoluciones");
+                    preparacion.Devolver(devolucion, cierre, -orden);
+                    auditoria.Agregar(cierre);
+                }
+                else if (fila.Anterior != null)
                     Mover(fila.Anterior, "RecambioPendiente", -orden, (EstadoEquipo)fila.Anterior.EstadoOperativo);
             }
             equipo.EstadoOperativo = (byte)(recibido ? EstadoEquipo.Asignado : EstadoEquipo.EnTransito);
@@ -104,6 +115,8 @@ public abstract class ConfirmarEntregas<T>(Permisos permisos, IUnitOfWork unidad
             cambio.Detallar("FechaEfectiva", null, fila.Fecha);
             cambio.Detallar("SD", null, e.Sd);
             cambio.Detallar("AnteriorId", null, e.AnteriorId);
+            if (recibir.HasValue && e.AnteriorId.HasValue && fila.Anterior == null)
+                cambio.Detallar("AnteriorResuelto", null, true);
             cambio.Detallar("LineaId", null, e.LineaId);
             cambio.Detallar("UsoAnteriorId", null, e.UsoAnteriorId);
             cambio.Detallar("Modalidad", null, s.Modalidad);
@@ -111,14 +124,15 @@ public abstract class ConfirmarEntregas<T>(Permisos permisos, IUnitOfWork unidad
             resultado.Add(e);
         }
         await unidad.ConfirmarAsync(ct);
-        return Resultado(operacion, resultado, recibir.HasValue);
+        return Resultado(operacion, resultado, recibir.HasValue, lote, recibir.HasValue && filas[0].Anterior == null);
     }
 
-    private static ResultadoEntregas Resultado(Guid operacion, List<Entrega> entregas, bool recepcion) =>
+    private static ResultadoEntregas Resultado(Guid operacion, List<Entrega> entregas, bool recepcion, LoteEntregas? lote, bool anteriorResuelto) =>
         new(operacion, entregas.Select(e =>
         {
             var asignado = recepcion || e.Medio == (byte)MedioEntrega.EnMano;
             return new ReferenciaEntrega(e.Fila, e.Id, e.DispositivoId, e.AnteriorId,
-                asignado ? EstadoEquipo.Asignado : EstadoEquipo.EnTransito, asignado && e.AnteriorId.HasValue);
+                asignado ? EstadoEquipo.Asignado : EstadoEquipo.EnTransito, asignado && e.AnteriorId.HasValue && !anteriorResuelto &&
+                (recepcion || lote!.Filas[e.Fila - 1].DevolucionAnterior == null));
         }).ToList());
 }

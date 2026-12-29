@@ -1,13 +1,15 @@
 using Telefonia.Application.Rules.Entregas;
+using Telefonia.Application.UseCases.Devoluciones;
 using static Telefonia.Application.Rules.Lineas.Vigencias;
 using static Telefonia.Application.Rules.Entregas.ReglasEntrega;
 
 namespace Telefonia.Application.UseCases.Entregas;
 
 public record FilaPreparada(Salida Datos, DateTime Fecha, Dispositivo Equipo, Dispositivo? Anterior,
-    Linea? Linea, UsoLineaEquipo? Uso);
+    Linea? Linea, UsoLineaEquipo? Uso, long? AsignacionAnteriorId, RecepcionValidada? Devolucion);
 
-public sealed class PreparacionEntrega(IEntregaRepository entregas, IEmpleadoRepository empleados, ILineaRepository lineas)
+public sealed class PreparacionEntrega(IEntregaRepository entregas, IEmpleadoRepository empleados, ILineaRepository lineas,
+    RecepcionEquipo recepciones)
 {
     public async Task<Dispositivo> IdentificarAsync(Salida s, CancellationToken ct)
     {
@@ -15,7 +17,7 @@ public sealed class PreparacionEntrega(IEntregaRepository entregas, IEmpleadoRep
         return await entregas.EquipoAsync(s.DispositivoId, s.Imei, ct) ?? throw Falta("el dispositivo");
     }
 
-    public async Task<FilaPreparada> PrepararAsync(Salida s, Dispositivo equipo, bool recepcion, CancellationToken ct)
+    public async Task<FilaPreparada> PrepararAsync(Salida s, Dispositivo equipo, bool recepcion, CancellationToken ct, long? anteriorEsperada = null)
     {
         var fecha = Instante(s.FechaSalida);
         Equipo(equipo, s, fecha, recepcion);
@@ -23,13 +25,23 @@ public sealed class PreparacionEntrega(IEntregaRepository entregas, IEmpleadoRep
         if (s.ReceptorId is long receptor && await empleados.BuscarAsync(receptor, ct) == null)
             throw Falta("el receptor");
         Dispositivo? anterior = null;
+        RecepcionValidada? devolucion = null;
+        long? asignacionAnterior = null;
+        if (s.DevolucionAnterior != null && (s.AnteriorId == null || s.Medio != MedioEntrega.EnMano))
+            throw Invalido("La devolución simultánea requiere un recambio en mano.");
         if (s.AnteriorId is long id)
         {
             if (id == equipo.Id) throw Invalido("El anterior y el nuevo deben ser distintos.");
             anterior = await entregas.EquipoAsync(id, null, ct) ?? throw Falta("el equipo anterior");
-            if (!anterior.Asignaciones.Any(x => x.EmpleadoId == s.EmpleadoId && x.Desde <= fecha && x.Hasta == null))
+            var vinculo = anterior.Asignaciones.SingleOrDefault(x => x.EmpleadoId == s.EmpleadoId &&
+                (anteriorEsperada != null ? x.Id == anteriorEsperada : x.Hasta == null));
+            if (vinculo == null || vinculo.Desde > fecha)
                 throw Conflicto("El equipo anterior no está a cargo del destinatario.");
-            if (!recepcion && await entregas.TieneRecambioAsync(id, ct))
+            asignacionAnterior = vinculo.Id;
+            if (s.DevolucionAnterior != null)
+                devolucion = await recepciones.ValidarAsync(anterior, vinculo.Id, fecha, s.DevolucionAnterior, ct);
+            if (vinculo.Hasta != null) anterior = null;
+            if (!recepcion && await entregas.TieneRecambioAsync(vinculo.Id, ct))
                 throw Conflicto("El anterior ya está relacionado con otro recambio.");
         }
 
@@ -40,8 +52,11 @@ public sealed class PreparacionEntrega(IEntregaRepository entregas, IEmpleadoRep
             linea = await lineas.BuscarAsync(lineaId, ct) ?? throw Falta("la línea");
             uso = ValidarLinea(linea, s, equipo.Id, fecha);
         }
-        return new(s, fecha, equipo, anterior, linea, uso);
+        return new(s, fecha, equipo, anterior, linea, uso, asignacionAnterior, devolucion);
     }
+
+    public void Devolver(RecepcionValidada fila, Domain.Entidades.Auditoria cambio, int orden) =>
+        recepciones.Aplicar(fila, cambio, orden);
 
     public static Dictionary<int, List<string>> Conflictos(IEnumerable<(int Fila, FilaPreparada Datos)> filas)
     {

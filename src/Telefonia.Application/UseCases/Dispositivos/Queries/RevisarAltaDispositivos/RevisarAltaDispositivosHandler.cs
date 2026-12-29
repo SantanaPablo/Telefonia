@@ -2,6 +2,7 @@ namespace Telefonia.Application.UseCases.Dispositivos.Queries.RevisarAltaDisposi
 
 public sealed class RevisarAltaDispositivosHandler(
     Permisos permisos,
+    Propietarios propietarios,
     IModeloRepository modelos,
     IDispositivoRepository equipos) : IHandler<RevisarAltaDispositivosQuery, RevisionLote>
 {
@@ -13,7 +14,7 @@ public sealed class RevisarAltaDispositivosHandler(
         foreach (var id in m.Filas.Select(f => f.ModeloId).Distinct())
             if (await modelos.BuscarAsync(id, ct) is { } modelo) catalogo.Add(id, modelo);
         var ocupados = await equipos.OcupadosAsync(Identificacion.Numeros(m.Filas), ct);
-        var revision = Identificacion.Revisar(m.Filas, catalogo.Keys, ocupados);
+        var revision = Identificacion.Revisar(m.Filas, catalogo.Keys, ocupados, propietarios.Nombres);
         return revision;
     }
 }

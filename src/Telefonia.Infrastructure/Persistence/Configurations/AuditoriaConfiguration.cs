@@ -6,6 +6,7 @@ internal sealed class AuditoriaConfiguration : IEntityTypeConfiguration<Auditori
     {
         b.ToTable("Auditoria");
         b.HasKey(x => x.Id);
+        b.HasOne(x => x.MotivoDevolucion).WithMany().HasForeignKey(x => x.MotivoDevolucionId);
         b.HasOne(x => x.Entrega).WithMany().HasForeignKey(x => x.EntregaId);
         b.HasOne(x => x.Usuario).WithMany().HasForeignKey(x => x.UsuarioId);
         b.Property(x => x.CuentaId).HasColumnName("Referencia");

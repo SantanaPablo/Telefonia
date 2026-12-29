@@ -9,6 +9,7 @@ public sealed class Entrega
     public Empleado Empleado { get; set; } = null!;
     public long DispositivoId { get; set; }
     public Dispositivo Dispositivo { get; set; } = null!;
+    public long? AsignacionAnteriorId { get; set; }
     public long? AnteriorId { get; set; }
     public Dispositivo? Anterior { get; set; }
     public long? LineaId { get; set; }

@@ -6,6 +6,7 @@ internal sealed class DispositivoConfiguration : IEntityTypeConfiguration<Dispos
     {
         b.ToTable("Dispositivo");
         b.HasKey(x => x.Id);
+        b.HasOne<Empleado>().WithMany().HasForeignKey(x => x.TitularParticularId);
         b.HasOne(x => x.Modelo).WithMany().HasForeignKey(x => x.ModeloId);
         b.Property(x => x.ImeiPrincipal).HasMaxLength(15);
         b.Property(x => x.ImeiSecundario).HasMaxLength(15);

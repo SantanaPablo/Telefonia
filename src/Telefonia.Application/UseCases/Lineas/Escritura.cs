@@ -9,8 +9,8 @@ public abstract class Escritura<T>(Permisos permisos, IUnitOfWork unidad, IAudit
     TimeProvider reloj, string modulo, string accion)
     : Escritura<T, Confirmacion>(permisos, unidad, auditoria, reloj, modulo, accion) where T : IEscritura
 {
-    protected override Confirmacion Resultado(T mensaje, RegistroCambio a) =>
-        new((a.EmpleadoId ?? a.PrestadorId ?? a.PlanId ?? a.LineaId)!.Value, a.OperacionId);
+    protected override Task<Confirmacion> Resultado(T mensaje, RegistroCambio a, CancellationToken ct) =>
+        Task.FromResult(new Confirmacion((a.EmpleadoId ?? a.PrestadorId ?? a.PlanId ?? a.LineaId ?? a.MotivoDevolucionId ?? a.DispositivoId)!.Value, a.OperacionId));
 }
 
 public abstract class Escritura<T, R>(Permisos permisos, IUnitOfWork unidad, IAuditoriaRepository auditoria,
@@ -25,7 +25,7 @@ public abstract class Escritura<T, R>(Permisos permisos, IUnitOfWork unidad, IAu
         {
             if (previo.Huella != intento.Huella)
                 throw new Rechazo(Motivo.Conflicto, "La clave ya corresponde a otra solicitud.");
-            return Resultado(mensaje, previo);
+            return await Resultado(mensaje, previo, ct);
         }
 
         var cambio = new RegistroCambio
@@ -36,10 +36,12 @@ public abstract class Escritura<T, R>(Permisos permisos, IUnitOfWork unidad, IAu
         await Aplicar(mensaje, cambio, ct);
         auditoria.Agregar(cambio);
         await unidad.ConfirmarAsync(ct);
-        return Resultado(mensaje, cambio);
+        return await Resultado(mensaje, cambio, ct);
     }
 
-    protected abstract R Resultado(T mensaje, RegistroCambio cambio);
+    protected void Auditar(RegistroCambio cambio) => auditoria.Agregar(cambio);
+
+    protected abstract Task<R> Resultado(T mensaje, RegistroCambio cambio, CancellationToken ct);
 
     protected abstract Task Aplicar(T mensaje, RegistroCambio cambio, CancellationToken ct);
 

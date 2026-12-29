@@ -18,7 +18,8 @@ public static class Identificacion
     public static string[] Numeros(IReadOnlyList<AltaEquipo> filas) =>
         filas.SelectMany(f => new[] { f.ImeiPrincipal, f.ImeiSecundario }).OfType<string>().Where(EsImei).ToArray();
 
-    public static RevisionLote Revisar(IReadOnlyList<AltaEquipo> filas, IEnumerable<long> modelos, HashSet<string> ocupados)
+    public static RevisionLote Revisar(IReadOnlyList<AltaEquipo> filas, IEnumerable<long> modelos, HashSet<string> ocupados,
+        string[] propietarios)
     {
         var catalogo = modelos.ToHashSet();
         var repetidos = Numeros(filas).GroupBy(x => x).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
@@ -35,7 +36,7 @@ public static class Identificacion
             Comprobar(f.ImeiPrincipal, "principal");
             if (f.ImeiSecundario != null) Comprobar(f.ImeiSecundario, "secundario");
             if (!catalogo.Contains(f.ModeloId)) errores.Add("Modelo inexistente.");
-            if (!Enum.IsDefined(f.Propietario)) errores.Add("Propietario inválido.");
+            if (!propietarios.Contains(f.Propietario, StringComparer.OrdinalIgnoreCase)) errores.Add("Propietario inválido.");
             if (!Enum.IsDefined(f.CondicionStock)) errores.Add("Condición de stock inválida.");
             if (!Enum.IsDefined(f.Evaluacion)) errores.Add("Indicá la evaluación de aptitud.");
             if (f.UsoPermitido is { } uso && !Enum.IsDefined(uso)) errores.Add("Uso inválido.");

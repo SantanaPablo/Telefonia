@@ -269,9 +269,9 @@ La primera entrega demostrable es en mano. Según las [decisiones de E3](PROPUES
 Vincular el anterior con la entrega de recambio y con la SD si existe. Puede haberse entregado el nuevo y continuar pendiente el anterior. Al trasladar la línea, finalizar el uso anterior sin deducir una devolución física.
 
 - **Devuelto.** Registrar fecha real, motivo y destino. Cerrar la responsabilidad correspondiente y el uso que siga abierto. Revisar condición y aptitud antes de ofrecerlo.
-- **Robado o extraviado.** Registrar el resultado conocido, excluirlo del stock y mantener vacía la fecha de devolución. Resolver el cierre de responsabilidad según D09.
+- **Robado o extraviado.** Al registrar, cerrar responsabilidad y usos físicos. Conservar plan, titular y estado de servicio. Excluir del stock sin fecha de devolución. Ante recuperación, volver a revisión.
 - **Sin novedad.** Sostener el pendiente. No duplicar la salida ni ocultar la unidad anterior.
-- **Devolución sin recambio.** Localizar la asignación vigente y aplicar el mismo criterio. La representación documental requiere revisión del esquema antes de implementar.
+- **Devolución sin recambio.** Localizar la asignación vigente y aplicar el mismo criterio. E4.1 registra la devolución como documento independiente ligado a la asignación.
 
 ### F05 · Reparación, muleto y resolución
 
@@ -423,13 +423,13 @@ No es necesario hacer una entrevista previa para la primera demo. Mostrar el cas
 | D06 | Muleto de Claro sin IMEI o sustituido durante la orden | Resolver identificación y cantidad de préstamos por gestión. No inventar IMEI ni reemplazar el historial anterior. |
 | D07 | Vista previa de caja | Definir qué usuario figura, cuándo ocurre la baja y qué correcciones se permiten. Mantener separado el despacho. |
 | D08 | Comprobantes y listados | Confirmar formatos, firmas y exportaciones. Preparar primero la vista previa de caja. |
-| D09 | Anterior robado, extraviado o devuelto sin recambio | Acordar cierre de responsabilidad y soporte documental. Excluir del stock los incidentes sin simular devoluciones. |
+| D09 | Anterior robado, extraviado o devuelto sin recambio | Resuelta en [E4.1](E4_1.md). Responsabilidad cerrada al registrar el incidente. Sin documentación adicional ni devolución ficticia. |
 | D10 | Corrección de IMEI, cambio de fecha o carga histórica incompleta | Definir quién corrige, qué evidencia se guarda y cómo tratar fechas desconocidas. Preservar el dato inicial. |
 | D11 | Menú de Administrador, Operador y Consulta | Confirmar roles, quién ve costos, imprime y despacha SCRAP y quién puede ver datos de empleados o la auditoría. |
 | D12 | Acceso E0 | Ingreso con legajo y contraseña. Alta activa y restablecimiento por administrador. Sin comprobantes ni correo de acceso. |
 | D13 | Auditoría y correcciones | Acordar alcance de consulta, conservación, recuperación desde respaldos y autorización de correcciones. |
 | D14 | Inicio en Equipos y lista de pendientes | Validar si prefieren comenzar por pendientes, qué hechos los cierran y si existen plazos para avisos. |
 
-**Egreso de empleados.** Una vez resueltas las líneas empresariales se permite la baja aun si hay equipos a devolver. Se mantiene la responsabilidad abierta y el pendiente. Los traspasos definitivos a particulares de líneas o equipos conservarán fecha, SD y observación. Su registro se propone para E4. La baja y el traspaso interno de una línea no acreditan salida del patrimonio.
+**Egreso de empleados.** Una vez resueltas las líneas empresariales se permite la baja aun si hay equipos a devolver. Se mantiene la responsabilidad abierta y el pendiente. E4.1 permite traspasar a particulares líneas y equipos por separado o juntos, con fecha, SD y observación. La baja y el traspaso interno de una línea no acreditan salida del patrimonio.
 
 **Condición de entrega a desarrollo.** Cada historia debe identificar su operación, reglas y pruebas. Una decisión abierta limita solo la variante afectada. Los escenarios de este documento son criterios para verificar en el futuro. La revisión documental no certifica software implementado.

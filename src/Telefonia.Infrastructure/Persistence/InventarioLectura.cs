@@ -20,7 +20,9 @@ internal sealed class InventarioLectura(AppDbContext db) : IInventarioLectura
         if (filtro.ModeloId is long modelo) q = q.Where(x => x.ModeloId == modelo);
         if (filtro.MarcaId is long marca) q = q.Where(x => x.Modelo.MarcaId == marca);
         if (filtro.Grupo is string grupo) q = q.Where(x => x.Modelo.Grupo == grupo);
-        if (filtro.Propietario is { } propietario) q = q.Where(x => x.Propietario == (byte)propietario);
+        if (filtro.Propietario is { } propietario) q = q.Where(x => propietario == "Particular"
+            ? x.EstadoOperativo == (byte)EstadoEquipo.Transferido
+            : x.EstadoOperativo != (byte)EstadoEquipo.Transferido && x.Propietario == propietario);
         if (filtro.CondicionStock is { } stock) q = q.Where(x => x.CondicionStock == (byte)stock);
         if (filtro.Estado is { } estado) q = q.Where(x => x.EstadoOperativo == (byte)estado);
         if (filtro.UsoPermitido is { } uso) q = q.Where(x => x.UsoPermitido == (byte)uso);

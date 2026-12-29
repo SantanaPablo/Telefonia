@@ -22,6 +22,7 @@ internal sealed class LineaRepository(AppDbContext db) : ILineaRepository
     public Task<Pagina<Linea>> ListarAsync(FiltroLineas filtro, DateTime fecha, CancellationToken ct)
     {
         var q = db.Set<Linea>().AsNoTracking();
+        if (filtro.Asignada == false) q = q.Where(x => x.TransferidaUtc == null || x.TransferidaUtc > fecha);
         if (filtro.Numero is not null) q = q.Where(x => x.Numero.Contains(filtro.Numero));
         if (filtro.Estado.HasValue) q = q.Where(x => x.EstadoServicio == (byte)filtro.Estado.Value);
         if (filtro.EmpleadoId.HasValue)

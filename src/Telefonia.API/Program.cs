@@ -29,6 +29,8 @@ services.AddSingleton(politica);
 services.AddHttpContextAccessor();
 services.AddScoped<IActor, Actor>();
 services.AddScoped<Permisos>();
+services.AddScoped<Telefonia.Application.UseCases.Devoluciones.RecepcionEquipo>();
+services.AddSingleton(new Propietarios(config.GetRequiredSection("Propietarios").Get<string[]>()!));
 services.AddScoped<Telefonia.Application.UseCases.Entregas.PreparacionEntrega>();
 services.AgregarInfraestructura(conexion);
 foreach (var tipo in typeof(Permisos).Assembly.GetTypes().Where(t => t.IsClass && !t.IsAbstract))

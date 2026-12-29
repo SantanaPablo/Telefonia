@@ -1,6 +1,6 @@
 # Telefonía · Mapa de controllers y contratos HTTP
 
-**Backend E0–E3** · Swagger incluye 61 operaciones, 9 nuevas en [E3](E3.md). Las etapas posteriores siguen como propuestas.
+**Backend E0–E4.1** · Swagger incluye 74 operaciones, 13 nuevas en [E4.1](E4_1.md). Las etapas posteriores siguen como propuestas. En cada etapa se publica el cuadro de acciones por rol para revisión del cliente.
 
 **E0 implementada** · [Guía de ejecución](E0.md). El ingreso devuelve el JWT en el encabezado Authorization y el perfil en el cuerpo. Se exponen 14 operaciones.
 
@@ -26,7 +26,10 @@ Este mapa sirve para revisar los límites de la API antes de programar. Las ruta
 | E2 | LineasController | Número, plan, titularidad, desasignación y uso físico independiente. | Durante una entrega o reparación, el propio trámite resuelve el traslado. |
 | E3 | EntregasController | Entrega en mano, recambio y variante de envío al empleado. | Un despacho de caja de SCRAP pertenece a CajasScrap. |
 | E3 | PendientesController | Bandeja y contador a partir de trámites abiertos. | Se resuelve el trámite de origen. Sin marca manual de completado. |
-| E4 | DevolucionesController | Recepción de equipos con o sin recambio y resultado del anterior. | Si es un préstamo de reparación, se cierra desde la orden. |
+| E4.1 | DevolucionesController | Recepción individual o conjunta, con o sin recambio. | Los préstamos de reparación corresponden a E4.2. |
+| E4.1 | MotivosDevolucionController | Catálogo de motivos. | Conservar el nombre histórico al editar. |
+| E4.1 | IncidentesController | Robo, extravío y recuperación. | Sin recepción ficticia. |
+| E4.1 | TraspasosController | Salida a un particular de una línea, un dispositivo o ambos. | La transferencia interna sigue en E2. |
 | E4 | ReparacionesController | Orden, gestión técnica y económica, préstamo vinculado, resolución y retorno. | Declarar irreparable no despacha una caja. |
 | E5 | CajasScrapController | Derivación a descarte, armado, retiro y despacho de una caja. | La impresión se puede repetir sin ejecutar el despacho. |
 | E5 | ReportesController | Documentos autorizados por selección, filtro o caja completa. | Lectura sin efectos sobre el inventario. |
@@ -149,7 +152,15 @@ El prefijo compartido de ficha e historial no duplica rutas. El cliente abre la 
 | Devoluciones | POST /api/devoluciones | RegistrarDevolucionCommand | Gestión · 201, recepción real con asignación y recambio opcional. | RN12, RN13 |
 | Devoluciones | POST /api/devoluciones/lotes/revision | RevisarDevolucionesQuery | Gestión · revisar asignaciones y destinos por fila. | RN13, RN30 |
 | Devoluciones | POST /api/devoluciones/lotes | RegistrarDevolucionesCommand | Gestión · 201, recepción conjunta. | RN13, RN30 |
-| Devoluciones | POST /api/devoluciones/resultados-anterior | RegistrarResultadoAnteriorCommand | Gestión · robo o extravío, sin fecha de recepción. D09. | RN14 |
+| Devoluciones | GET /api/devoluciones | ListarDevolucionesQuery | Lectura · documentos históricos. | RN13, RN27 |
+| MotivosDevolucion | GET /api/motivos-devolucion | ListarMotivosDevolucionQuery | Lectura · catálogo. | RN13 |
+| MotivosDevolucion | POST /api/motivos-devolucion | RegistrarMotivoDevolucionCommand | Gestión · crear. | RN13, RN29 |
+| MotivosDevolucion | PUT /api/motivos-devolucion/{id} | EditarMotivoDevolucionCommand | Gestión · editar nombre. | RN13, RN29 |
+| Incidentes | GET /api/incidentes | ListarIncidentesQuery | Lectura · incluye recuperaciones. | RN14, RN27 |
+| Incidentes | POST /api/incidentes | RegistrarIncidenteCommand | Gestión · robo o extravío en una asignación. | RN14 |
+| Incidentes | POST /api/incidentes/{id}/recuperacion | RegistrarRecuperacionCommand | Gestión · pasar a revisión. | RN14 |
+| Traspasos | GET /api/traspasos | ListarTraspasosQuery | Lectura · documentos de línea y equipo. | RN27 |
+| Traspasos | POST /api/traspasos | RegistrarTraspasoCommand | Gestión · traspaso individual o conjunto. | RN29, RN31 |
 
 Un reemplazo entregado hoy puede dejar al anterior pendiente. Ese mismo día se registra una entrega y su vínculo con el anterior. El día en que efectivamente se recibe el anterior se registra la devolución. Son dos hechos distintos. Si se reciben y entregan en el mismo acto, el comando de entrega incluye el resultado y lo confirma junto con el recambio.
 

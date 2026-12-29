@@ -48,9 +48,17 @@ public static class Vigencias
             throw new Rechazo(Motivo.Invalido, "Indicá equipo propio o dispositivo de inventario.");
     }
 
+    public static void ExigirCorporativa(Linea linea)
+    {
+        if (linea.TransferidaUtc != null) throw Conflicto("La línea se transfirió a un particular.");
+    }
+
     public static void ValidarEquipoReceptor(Dispositivo? equipo, long empleadoId)
     {
         if (equipo == null) throw Falta("el dispositivo");
+        if ((EstadoEquipo)equipo.EstadoOperativo is EstadoEquipo.Robado or EstadoEquipo.Extraviado or
+            EstadoEquipo.Transferido or EstadoEquipo.PendienteScrap or EstadoEquipo.EnReparacion)
+            throw Conflicto("El dispositivo no admite la instalación de una línea.");
         if (equipo.EstadoOperativo == (byte)EstadoEquipo.EnTransito)
             throw Conflicto("El dispositivo está en tránsito.");
         if (equipo.Asignaciones.Any(x => x.Hasta == null && x.EmpleadoId != empleadoId))

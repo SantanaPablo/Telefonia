@@ -1,5 +1,7 @@
 # Telefonía · Arquitectura y decisiones de desarrollo
 
+[E4.1](E4_1.md) conserva el motivo al recibir, vincula cada recambio con su asignación anterior y separa Devolucion, IncidenteDispositivo, TraspasoLinea y TraspasoDispositivo. Los handlers usan las reglas compartidas de Rules/Devoluciones y la unidad de trabajo de E2. Las referencias de cada operación se recuperan por OperacionId. La recepción simultánea forma parte del comando de entrega y los traspasos conjuntos conservan dos documentos con una sola confirmación. La pertenencia de la línea es independiente del estado del servicio. El inventario conserva el nombre del propietario de origen y permite configurar nuevos nombres sin recompilar.
+
 La [guía de E3](E3.md) cubre la migración EntregasE3, entrega por unidad y asignación temporal o permanente. Entrega conserva la línea opcional y las condiciones al salir. AsignacionDispositivo conserva los períodos de responsabilidad. Movimiento y Auditoria referencian el documento por ID. La SD externa es opcional y repetible.
 
 Los handlers tipados de entrega, lote, despacho y recepción comparten la validación de filas y la confirmación de la operación en Application. El repositorio de entregas comparte AppDbContext y la unidad de trabajo de E2. El despacho cambia la disponibilidad. La recepción se confirma en otra transacción, con operador, fecha y reintento propios. Los pendientes se consultan desde los envíos y las asignaciones abiertas, sin crear una segunda bandeja persistida.

@@ -67,6 +67,6 @@ public static class ReglasEntrega
             e.FechaRecepcion.HasValue ? Utc(e.FechaRecepcion.Value) : null, (MedioEntrega)e.Medio, (Modalidad)e.Modalidad,
             (CondicionStock)e.CondicionStock, e.CondicionFisica, gestion ? e.ReceptorId : null, gestion ? receptor : null,
             gestion ? e.Guia : null, gestion ? e.Notas : null, gestion ? e.UsuarioId : null, gestion ? e.RecibidoPorId : null,
-            e.Asignacion?.Id, e.FechaRecepcion == null ? "Recepcion" : pendiente ? "Devolucion" : null);
+            e.Asignacion?.Id, e.FechaRecepcion == null ? "Recepcion" : pendiente && e.Asignacion?.Hasta == null ? "Devolucion" : null);
     }
 }

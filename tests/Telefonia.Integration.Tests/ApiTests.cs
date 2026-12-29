@@ -28,7 +28,7 @@ public partial class ApiTests
     }
 
     [Fact]
-    public async Task RecorridoE0AE3EnMySql()
+    public async Task RecorridoE0AE41EnMySql()
     {
         Assert.Equal("Testing", Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"));
         await using var factory = new WebApplicationFactory<Program>();
@@ -37,7 +37,7 @@ public partial class ApiTests
         var ui = await http.GetStringAsync("/swagger/index.html");
         Assert.Contains("swagger-ui", ui);
         using var documento = JsonDocument.Parse(swagger);
-        Assert.Equal(61, documento.RootElement.GetProperty("paths").EnumerateObject()
+        Assert.Equal(74, documento.RootElement.GetProperty("paths").EnumerateObject()
             .Sum(path => path.Value.EnumerateObject().Count(p => p.Name is "get" or "put" or "post" or "patch" or "delete")));
         Assert.Contains("/api/acceso/sesion", swagger);
         Assert.Contains("Bearer", swagger);
@@ -64,6 +64,7 @@ public partial class ApiTests
         await VerificarInventario(factory.Services, admin, operador, await Entrar("C08"));
         await VerificarLineas(factory.Services, admin, operador, await Entrar("C08"));
         await VerificarEntregas(factory.Services, admin, operador, await Entrar("C08"));
+        await VerificarDevoluciones(factory.Services, admin, operador, await Entrar("C08"));
         Assert.Equal(403, (int)(await Enviar("GET", "usuarios", null, operador)).StatusCode);
         foreach (var (legajo, correo) in new[] { (" OP07 ", "otro@example.invalid"), ("22", " OP07@example.invalid ") })
             Assert.Equal(409, (int)(await Enviar("POST", "usuarios", new { legajo, correo, nombre = "Otro", rol = "Consulta", clave }, admin)).StatusCode);

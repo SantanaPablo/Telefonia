@@ -3,7 +3,9 @@ namespace Telefonia.Application.Rules.Entregas;
 public record Salida(long EmpleadoId, Modalidad Modalidad, DateTimeOffset FechaSalida,
     long? DispositivoId = null, string? Imei = null, string? Sd = null, long? LineaId = null,
     long? UsoAnteriorId = null, long? AnteriorId = null, long? ReceptorId = null, string? ReceptorExterno = null,
-    string? Notas = null, MedioEntrega Medio = MedioEntrega.EnMano, string? Guia = null, long? Version = null);
+    string? Notas = null, MedioEntrega Medio = MedioEntrega.EnMano, string? Guia = null, long? Version = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    Devoluciones.DatosDevolucion? DevolucionAnterior = null);
 public record LoteEntregas(int Cantidad, List<Salida> Filas);
 public record Recepcion(DateTimeOffset FechaRecepcion, long? ReceptorId = null, string? ReceptorExterno = null);
 public record RevisionEntrega(int Fila, FichaEquipo? Equipo, List<string> Errores);

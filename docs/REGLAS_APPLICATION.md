@@ -33,7 +33,7 @@ Las ramas se prueban por separado. D04 debe confirmar el tratamiento de la respo
 | Línea, plan y uso | AsignacionLinea, LineaPlan y UsoLineaEquipo. | Resolver los tres períodos para la fecha consultada. Un equipo sin línea puede seguir asignado. |
 | Pendientes | Recambio sin resultado, gestión sin retorno, préstamo abierto o caja sin despacho. | Calcular el contador y la bandeja con los mismos criterios y permisos. |
 
-**Criterio de demo.** «Prestado» deriva de la modalidad temporal. «Pendiente de devolución» deriva del recambio abierto. «Reparado, pendiente de retorno» deriva de la resolución y del retorno faltante. Excluir estos casos del listado entregable. No agregar columnas duplicadas para los rótulos. Robo, extravío, envío pendiente y devolución al proveedor requieren una representación que impida volver al stock por error. Su tratamiento final depende de D05, D06 y D09.
+**Criterio de demo.** «Prestado» deriva de la modalidad temporal. «Pendiente de devolución» deriva del recambio abierto. «Reparado, pendiente de retorno» deriva de la resolución y del retorno faltante. Excluir estos casos del listado entregable. No agregar columnas duplicadas para los rótulos. Robo, extravío, envío pendiente y devolución al proveedor requieren una representación que impida volver al stock por error. D05 y D09 están resueltas. La devolución a proveedor sigue sujeta a D06.
 
 ## 3. Cómo se toma una decisión
 
@@ -95,8 +95,8 @@ Implementación del [backend E2](E2.md) en `Rules/Lineas/Fichas.cs` y `Vigencias
 |---|---|---|
 | RN11 | Entrega en mano desde Disponible. | Aplicar RN03, RN07–10. Conservar condición de stock y condición física conocida, SD opcional, destinatario, receptor, modalidad, fecha, medio y nota. Admitir cero o una línea activa del destinatario con o sin plan. Pasar a Asignado con su modalidad. Rechazar la entrega permanente de un equipo restringido a muleto. |
 | RN12 | Se entrega un reemplazo y el anterior aún no volvió. | Validar que sean unidades distintas y que el anterior corresponda al empleado. Dejar el anterior pendiente y fuera del stock. Mover la línea solo si se informa. Vincular ambos a la entrega, con SD si existe. Una entrega adicional no genera un recambio implícito. |
-| RN13 | Se recibe el anterior o una unidad sin recambio. | Verificar asignación abierta. Registrar fecha real, motivo y destino. Cerrar asignación y uso vigente de esa unidad. Dejar en revisión o habilitar en el mismo acto si se verificó aptitud. No tocar una línea ya trasladada al reemplazo. |
-| RN14 | Se informa robo o extravío. | Registrar el incidente y excluir del stock. No inventar una recepción o una fecha de devolución. Definir con D09 el cierre de responsabilidad y el tratamiento de la línea. |
+| RN13 | Se recibe el anterior o una unidad sin recambio. | Verificar la asignación abierta. El operador registra fecha real, motivo de catálogo, condición y destino. Puede ajustar el uso permitido. Cerrar asignación y usos vigentes en esa unidad. Admitir revisión, disponibilidad apta, reparación o pendiente de SCRAP. Preservar líneas ya trasladadas. |
+| RN14 | Se informa robo o extravío. | Al registrar, cerrar responsabilidad y usos y excluir del stock. Mantener plan, titular y estado de servicio. Sin recepción ficticia. Si se recupera, conservar el incidente y pasar a revisión. |
 | RN15 | Salida por correo interno o Jet Paq. | Apartar del stock y conservar datos de expedición. Una guía no prueba recepción. El operador registra manualmente la recepción. La responsabilidad y el uso informado comienzan en ese instante. |
 
 ### F05 · Reparaciones y muletos
@@ -136,7 +136,7 @@ Implementación del [backend E2](E2.md) en `Rules/Lineas/Fichas.cs` y `Vigencias
 |---|---|---|
 | Línea libre | Cerrar titularidad y conservar plan. | D02. Saber si existe stock sin empleado, con qué plan y si se instala una línea antes de la entrega. |
 | Equipo con nota restrictiva | Mostrar la advertencia y aplicar el uso permitido confirmado. | D03. Distinguir aptitud, restricciones por destinatario e instrucciones informales. |
-| Envío o incidente | Excluir la unidad del stock. | D05 resuelta con recepción manual. D09 mantiene abierto el cierre por incidente. |
+| Envío o incidente | Excluir la unidad del stock. | D05 resuelta con recepción manual. D09 resuelta con cierre al registrar el incidente. |
 | Reparación y préstamo | Separar resolución, retorno y cierre del préstamo. | D04 y D06. Autorización para permanencia y devolución al proveedor. |
 | SCRAP | Fijar la observación por unidad y despachar una caja por vez. | D07 y D08. Usuario del comprobante, baja formal y formato. |
 

@@ -63,7 +63,7 @@ public class ReglasTests
         var doble = new Doble();
         var permisos = new Permisos(doble, doble, TimeProvider.System, PoliticaSesion);
         var handler = new Telefonia.Application.UseCases.Dispositivos.Queries.RevisarAltaDispositivos
-            .RevisarAltaDispositivosHandler(permisos, null!, null!);
+            .RevisarAltaDispositivosHandler(permisos, null!, null!, null!);
         var error = await Assert.ThrowsAsync<Rechazo>(() => handler.Handle(new([]), default));
         Assert.Equal(Motivo.Denegado, error.Motivo);
     }

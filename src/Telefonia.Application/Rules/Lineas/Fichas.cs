@@ -11,7 +11,7 @@ public record TitularDto(long AsignacionId, EmpleadoDto Empleado, DateTime Desde
 public record PeriodoPlanDto(long LineaPlanId, PlanDto Plan, DateTime Desde, DateTime? Hasta);
 public record UsoDto(long UsoId, long? DispositivoId, long? ModeloId, bool EsEquipoPropio, string? DescripcionEquipoPropio,
     DateTime Desde, DateTime? Hasta);
-public record LineaDto(long LineaId, string Numero, EstadoServicio EstadoServicio, TitularDto? Titular, PeriodoPlanDto? Plan, UsoDto? Uso);
+public record LineaDto(long LineaId, string Numero, EstadoServicio EstadoServicio, TitularDto? Titular, PeriodoPlanDto? Plan, UsoDto? Uso, bool Corporativa, DateTime? TransferidaUtc);
 public record HistorialLinea(long LineaId, List<TitularDto> Titulares, List<PeriodoPlanDto> Planes, List<UsoDto> Usos);
 
 public static class Fichas
@@ -57,6 +57,7 @@ public static class Fichas
         return new(l.Id, l.Numero, (EstadoServicio)l.EstadoServicio,
             h.Titulares.SingleOrDefault(x => Vigencias.Vigente(x.Desde, x.Hasta, fecha)),
             h.Planes.SingleOrDefault(x => Vigencias.Vigente(x.Desde, x.Hasta, fecha)),
-            h.Usos.SingleOrDefault(x => Vigencias.Vigente(x.Desde, x.Hasta, fecha)));
+            h.Usos.SingleOrDefault(x => Vigencias.Vigente(x.Desde, x.Hasta, fecha)),
+            l.TransferidaUtc == null || l.TransferidaUtc > fecha, Fin(l.TransferidaUtc));
     }
 }

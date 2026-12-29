@@ -28,18 +28,18 @@ public class InventarioTests
     [Fact]
     public void UsoIndefinidoSoloEnRevision()
     {
-        var fila = new AltaEquipo(1, "012345678901237", PropietarioEquipo.ARSA, CondicionStock.Nuevo, Evaluacion.EnRevision);
-        Assert.True(Identificacion.Revisar([fila], [1], []).Valido);
-        Assert.False(Identificacion.Revisar([fila with { Evaluacion = Evaluacion.Apto }], [1], []).Valido);
-        Assert.False(Identificacion.Revisar([fila with { ImeiSecundario = fila.ImeiPrincipal }], [1], []).Valido);
+        var fila = new AltaEquipo(1, "012345678901237", "ARSA", CondicionStock.Nuevo, Evaluacion.EnRevision);
+        Assert.True(Identificacion.Revisar([fila], [1], [], ["ARSA", "Claro"]).Valido);
+        Assert.False(Identificacion.Revisar([fila with { Evaluacion = Evaluacion.Apto }], [1], [], ["ARSA", "Claro"]).Valido);
+        Assert.False(Identificacion.Revisar([fila with { ImeiSecundario = fila.ImeiPrincipal }], [1], [], ["ARSA", "Claro"]).Valido);
     }
 
     [Fact]
     public void MarcaAmbasFilasYRespetaOrden()
     {
-        var fila = new AltaEquipo(1, "012345678901237", PropietarioEquipo.Claro, CondicionStock.Usado, Evaluacion.EnRevision);
+        var fila = new AltaEquipo(1, "012345678901237", "Claro", CondicionStock.Usado, Evaluacion.EnRevision);
         var otra = fila with { ImeiPrincipal = "012345678901245", ImeiSecundario = fila.ImeiPrincipal };
-        var r = Identificacion.Revisar([fila, otra], [1], []);
+        var r = Identificacion.Revisar([fila, otra], [1], [], ["ARSA", "Claro"]);
         Assert.False(r.Valido);
         Assert.Equal(new[] { 1, 2 }, r.Filas.Select(x => x.Fila));
         Assert.All(r.Filas, f => Assert.Single(f.Errores));

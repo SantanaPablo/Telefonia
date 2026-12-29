@@ -14,6 +14,7 @@ public sealed class CambiarEstadoLineaHandler(Permisos permisos, ILineaRepositor
     {
         var d = m.Datos;
         var linea = await lineas.BuscarAsync(m.Id, ct) ?? throw Falta("la línea");
+        ExigirCorporativa(linea);
         a.Linea = linea;
         ValidarEstado(d.EstadoServicio);
         a.Detallar("EstadoServicio", (EstadoServicio)linea.EstadoServicio, d.EstadoServicio);

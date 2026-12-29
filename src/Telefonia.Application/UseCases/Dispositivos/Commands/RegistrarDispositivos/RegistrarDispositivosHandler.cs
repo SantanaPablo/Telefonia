@@ -2,6 +2,7 @@ namespace Telefonia.Application.UseCases.Dispositivos.Commands.RegistrarDisposit
 
 public sealed class RegistrarDispositivosHandler(
     Permisos permisos,
+    Propietarios propietarios,
     IModeloRepository modelos,
     IDispositivoRepository equipos,
     IUnitOfWork tx,
@@ -15,7 +16,16 @@ public sealed class RegistrarDispositivosHandler(
             throw new Rechazo(Motivo.Invalido, "La cantidad confirmada difiere de las filas recibidas.");
         await tx.IniciarAsync(ct);
         var actor = await permisos.InventarioAsync(true, ct);
-        var reintento = Reintento.Crear(m.ClaveReintento, "Alta", m.Filas);
+        // Conservar la huella de las altas E1 que serializaban el propietario como enum.
+        var reintento = Reintento.Crear(m.ClaveReintento, "Alta", m.Filas.Select(f => new
+        {
+            f.ModeloId, f.ImeiPrincipal, Propietario = f.Propietario?.ToUpperInvariant() switch
+            {
+                "ARSA" => (object)1, "CLARO" => 2, _ => f.Propietario
+            },
+            f.CondicionStock, f.Evaluacion, f.UsoPermitido, f.ImeiSecundario, f.FechaClaro,
+            f.CondicionFisica, f.Observaciones, f.Motivo
+        }));
         if (reintento != null)
         {
             var previos = await equipos.ReintentoAsync(actor.Id, reintento.Clave, ct);
@@ -30,7 +40,7 @@ public sealed class RegistrarDispositivosHandler(
         foreach (var id in m.Filas.Select(f => f.ModeloId).Distinct())
             if (await modelos.BuscarAsync(id, ct) is { } modelo) catalogo.Add(id, modelo);
         var ocupados = await equipos.OcupadosAsync(Identificacion.Numeros(m.Filas), ct);
-        var revision = Identificacion.Revisar(m.Filas, catalogo.Keys, ocupados);
+        var revision = Identificacion.Revisar(m.Filas, catalogo.Keys, ocupados, propietarios.Nombres);
         if (!revision.Valido) throw new RevisionRechazada(revision, ocupados.Count > 0);
 
         var operacion = Guid.NewGuid();
@@ -42,7 +52,7 @@ public sealed class RegistrarDispositivosHandler(
             var equipo = new Dispositivo
             {
                 Modelo = catalogo[fila.ModeloId], ImeiPrincipal = fila.ImeiPrincipal,
-                ImeiSecundario = fila.ImeiSecundario, Propietario = (byte)fila.Propietario,
+                ImeiSecundario = fila.ImeiSecundario, Propietario = propietarios.Nombres.First(x => x.Equals(fila.Propietario, StringComparison.OrdinalIgnoreCase)),
                 CondicionStock = (byte)fila.CondicionStock, CondicionFisica = fila.CondicionFisica,
                 FechaClaro = fila.FechaClaro, UsoPermitido = (byte?)fila.UsoPermitido,
                 Observaciones = fila.Observaciones, EstadoOperativo = (byte)estado, Version = 1

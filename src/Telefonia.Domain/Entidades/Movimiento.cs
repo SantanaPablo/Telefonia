@@ -3,6 +3,7 @@ namespace Telefonia.Domain.Entidades;
 public sealed class Movimiento
 {
     public long Id { get; set; }
+    public string? Sd { get; set; }
     public long? EntregaId { get; set; }
     public Entrega? Entrega { get; set; }
     public long DispositivoId { get; set; }

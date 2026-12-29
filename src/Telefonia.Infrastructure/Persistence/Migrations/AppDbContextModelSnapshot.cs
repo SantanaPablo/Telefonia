@@ -132,6 +132,9 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<long?>("MotivoDevolucionId")
+                        .HasColumnType("bigint");
+
                     b.Property<Guid>("OperacionId")
                         .HasColumnType("char(36)");
 
@@ -162,6 +165,8 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                     b.HasIndex("MarcaId");
 
                     b.HasIndex("ModeloId");
+
+                    b.HasIndex("MotivoDevolucionId");
 
                     b.HasIndex("OperacionId");
 
@@ -206,6 +211,68 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                     b.ToTable("AuditoriaDetalle", (string)null);
                 });
 
+            modelBuilder.Entity("Telefonia.Domain.Entidades.Devolucion", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("AsignacionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CondicionFisica")
+                        .HasColumnType("longtext");
+
+                    b.Property<byte>("CondicionStock")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<byte>("Destino")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("DispositivoId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<long>("MotivoId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("OperacionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Sd")
+                        .HasColumnType("longtext");
+
+                    b.Property<byte?>("UsoPermitido")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("UsuarioId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AsignacionId")
+                        .IsUnique();
+
+                    b.HasIndex("DispositivoId");
+
+                    b.HasIndex("MotivoId");
+
+                    b.HasIndex("OperacionId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Devolucion", (string)null);
+                });
+
             modelBuilder.Entity("Telefonia.Domain.Entidades.Dispositivo", b =>
                 {
                     b.Property<long>("Id")
@@ -239,8 +306,15 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                     b.Property<string>("Observaciones")
                         .HasColumnType("longtext");
 
-                    b.Property<byte>("Propietario")
-                        .HasColumnType("tinyint unsigned");
+                    b.Property<string>("Propietario")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("TitularExterno")
+                        .HasColumnType("longtext");
+
+                    b.Property<long?>("TitularParticularId")
+                        .HasColumnType("bigint");
 
                     b.Property<byte?>("UsoPermitido")
                         .HasColumnType("tinyint unsigned");
@@ -258,6 +332,8 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.HasIndex("ModeloId");
+
+                    b.HasIndex("TitularParticularId");
 
                     b.HasIndex("EstadoOperativo", "UsoPermitido");
 
@@ -319,6 +395,9 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<long?>("AnteriorId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("AsignacionAnteriorId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("CondicionFisica")
@@ -384,6 +463,9 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AnteriorId");
 
+                    b.HasIndex("AsignacionAnteriorId")
+                        .IsUnique();
+
                     b.HasIndex("DispositivoId");
 
                     b.HasIndex("EmpleadoId");
@@ -435,6 +517,70 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                     b.ToTable("EventoAcceso", (string)null);
                 });
 
+            modelBuilder.Entity("Telefonia.Domain.Entidades.IncidenteDispositivo", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("AsignacionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("DispositivoId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("FechaIncidente")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("FechaRecuperacion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ObservacionesRecuperacion")
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("OperacionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("OperacionRecuperacionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<long?>("RecuperadoPorId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Sd")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("SdRecuperacion")
+                        .HasColumnType("longtext");
+
+                    b.Property<byte>("Tipo")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("UsuarioId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AsignacionId")
+                        .IsUnique();
+
+                    b.HasIndex("DispositivoId");
+
+                    b.HasIndex("OperacionId");
+
+                    b.HasIndex("RecuperadoPorId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("IncidenteDispositivo", (string)null);
+                });
+
             modelBuilder.Entity("Telefonia.Domain.Entidades.Linea", b =>
                 {
                     b.Property<long>("Id")
@@ -448,6 +594,9 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("varchar(10)");
+
+                    b.Property<DateTime?>("TransferidaUtc")
+                        .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
 
@@ -529,6 +678,21 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                     b.ToTable("Modelo", (string)null);
                 });
 
+            modelBuilder.Entity("Telefonia.Domain.Entidades.MotivoDevolucion", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MotivoDevolucion", (string)null);
+                });
+
             modelBuilder.Entity("Telefonia.Domain.Entidades.Movimiento", b =>
                 {
                     b.Property<long>("Id")
@@ -566,6 +730,9 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("OperacionId")
                         .HasColumnType("char(36)");
+
+                    b.Property<string>("Sd")
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Tipo")
                         .IsRequired()
@@ -683,6 +850,108 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                     b.HasIndex("UsuarioId", "Revocada");
 
                     b.ToTable("Sesion", (string)null);
+                });
+
+            modelBuilder.Entity("Telefonia.Domain.Entidades.TraspasoDispositivo", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("AsignacionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("DestinatarioExterno")
+                        .HasColumnType("longtext");
+
+                    b.Property<long?>("DestinatarioId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("DispositivoId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("OperacionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("PropietarioAnterior")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Sd")
+                        .HasColumnType("longtext");
+
+                    b.Property<long>("UsuarioId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AsignacionId");
+
+                    b.HasIndex("DestinatarioId");
+
+                    b.HasIndex("DispositivoId")
+                        .IsUnique();
+
+                    b.HasIndex("OperacionId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("TraspasoDispositivo", (string)null);
+                });
+
+            modelBuilder.Entity("Telefonia.Domain.Entidades.TraspasoLinea", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("AsignacionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("DestinatarioExterno")
+                        .HasColumnType("longtext");
+
+                    b.Property<long?>("DestinatarioId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("LineaId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("OperacionId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Sd")
+                        .HasColumnType("longtext");
+
+                    b.Property<long>("UsuarioId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AsignacionId");
+
+                    b.HasIndex("DestinatarioId");
+
+                    b.HasIndex("LineaId")
+                        .IsUnique();
+
+                    b.HasIndex("OperacionId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("TraspasoLinea", (string)null);
                 });
 
             modelBuilder.Entity("Telefonia.Domain.Entidades.UsoLineaEquipo", b =>
@@ -860,6 +1129,11 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ModeloId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Telefonia.Domain.Entidades.MotivoDevolucion", "MotivoDevolucion")
+                        .WithMany()
+                        .HasForeignKey("MotivoDevolucionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Telefonia.Domain.Entidades.PlanServicio", "Plan")
                         .WithMany()
                         .HasForeignKey("PlanId")
@@ -889,6 +1163,8 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Modelo");
 
+                    b.Navigation("MotivoDevolucion");
+
                     b.Navigation("Plan");
 
                     b.Navigation("Prestador");
@@ -905,6 +1181,33 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Telefonia.Domain.Entidades.Devolucion", b =>
+                {
+                    b.HasOne("Telefonia.Domain.Entidades.AsignacionDispositivo", null)
+                        .WithMany()
+                        .HasForeignKey("AsignacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Telefonia.Domain.Entidades.Dispositivo", null)
+                        .WithMany()
+                        .HasForeignKey("DispositivoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Telefonia.Domain.Entidades.MotivoDevolucion", null)
+                        .WithMany()
+                        .HasForeignKey("MotivoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Telefonia.Domain.Entidades.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Telefonia.Domain.Entidades.Dispositivo", b =>
                 {
                     b.HasOne("Telefonia.Domain.Entidades.Modelo", "Modelo")
@@ -912,6 +1215,11 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ModeloId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Telefonia.Domain.Entidades.Empleado", null)
+                        .WithMany()
+                        .HasForeignKey("TitularParticularId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Modelo");
                 });
@@ -921,6 +1229,11 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                     b.HasOne("Telefonia.Domain.Entidades.Dispositivo", "Anterior")
                         .WithMany()
                         .HasForeignKey("AnteriorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Telefonia.Domain.Entidades.AsignacionDispositivo", null)
+                        .WithMany()
+                        .HasForeignKey("AsignacionAnteriorId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Telefonia.Domain.Entidades.Dispositivo", "Dispositivo")
@@ -980,6 +1293,32 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Telefonia.Domain.Entidades.IncidenteDispositivo", b =>
+                {
+                    b.HasOne("Telefonia.Domain.Entidades.AsignacionDispositivo", null)
+                        .WithMany()
+                        .HasForeignKey("AsignacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Telefonia.Domain.Entidades.Dispositivo", null)
+                        .WithMany()
+                        .HasForeignKey("DispositivoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Telefonia.Domain.Entidades.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("RecuperadoPorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Telefonia.Domain.Entidades.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Telefonia.Domain.Entidades.LineaPlan", b =>
@@ -1054,6 +1393,58 @@ namespace Telefonia.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Telefonia.Domain.Entidades.TraspasoDispositivo", b =>
+                {
+                    b.HasOne("Telefonia.Domain.Entidades.AsignacionDispositivo", null)
+                        .WithMany()
+                        .HasForeignKey("AsignacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Telefonia.Domain.Entidades.Empleado", null)
+                        .WithMany()
+                        .HasForeignKey("DestinatarioId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Telefonia.Domain.Entidades.Dispositivo", null)
+                        .WithMany()
+                        .HasForeignKey("DispositivoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Telefonia.Domain.Entidades.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Telefonia.Domain.Entidades.TraspasoLinea", b =>
+                {
+                    b.HasOne("Telefonia.Domain.Entidades.AsignacionLinea", null)
+                        .WithMany()
+                        .HasForeignKey("AsignacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Telefonia.Domain.Entidades.Empleado", null)
+                        .WithMany()
+                        .HasForeignKey("DestinatarioId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Telefonia.Domain.Entidades.Linea", null)
+                        .WithMany()
+                        .HasForeignKey("LineaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Telefonia.Domain.Entidades.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Telefonia.Domain.Entidades.UsoLineaEquipo", b =>

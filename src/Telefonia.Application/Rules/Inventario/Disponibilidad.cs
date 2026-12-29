@@ -39,16 +39,18 @@ public static class Disponibilidad
         var responsable = vigente?.Empleado;
         var numeros = d.Usos.Where(x => x.Hasta == null).Select(x => x.Linea.Numero).Order().ToArray();
         return new(d.Id, Catalogos.Proyectar(d.Modelo), d.ImeiPrincipal, d.ImeiSecundario,
-            (PropietarioEquipo)d.Propietario, d.FechaClaro, (CondicionStock)d.CondicionStock, d.CondicionFisica,
+            estado == EstadoEquipo.Transferido ? "Particular" : d.Propietario, d.FechaClaro, (CondicionStock)d.CondicionStock, d.CondicionFisica,
             uso, estado, d.Observaciones, estado == EstadoEquipo.Disponible ? actual?.Motivo : null,
             d.Version, Admite(estado, uso, Modalidad.Entrega), Admite(estado, uso, Modalidad.Prestamo), acciones.ToArray(),
             vigente?.EmpleadoId, responsable == null ? null : $"{responsable.Nombre} {responsable.Apellido}",
-            (Modalidad?)vigente?.Modalidad, numeros, vigente?.Modalidad == (byte)Modalidad.Prestamo);
+            (Modalidad?)vigente?.Modalidad, numeros, vigente?.Modalidad == (byte)Modalidad.Prestamo,
+            d.TitularParticularId, Permisos.PuedeGestionar(actor) ? d.TitularExterno : null,
+            estado == EstadoEquipo.Transferido ? d.Propietario : null);
     }
 
     public static MovimientoDto Proyectar(Movimiento m) => new(m.Id, m.OperacionId,
         DateTime.SpecifyKind(m.FechaUtc, DateTimeKind.Utc), m.Tipo, m.Motivo,
-        (EstadoEquipo?)m.EstadoAnterior, (EstadoEquipo)m.EstadoNuevo, m.EntregaId, m.Entrega?.Sd,
+        (EstadoEquipo?)m.EstadoAnterior, (EstadoEquipo)m.EstadoNuevo, m.EntregaId, m.Sd ?? m.Entrega?.Sd,
         m.Tipo == "Despacho" ? null : m.Entrega?.EmpleadoId,
         m.DispositivoId == m.Entrega?.DispositivoId ? m.Entrega.Linea?.Numero : null,
         (Modalidad?)m.Entrega?.Modalidad, m.UsuarioId);

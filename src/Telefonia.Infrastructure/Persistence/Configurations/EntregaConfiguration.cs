@@ -6,6 +6,8 @@ internal sealed class EntregaConfiguration : IEntityTypeConfiguration<Entrega>
     {
         b.ToTable("Entrega");
         b.HasKey(x => x.Id);
+        b.HasOne<AsignacionDispositivo>().WithMany().HasForeignKey(x => x.AsignacionAnteriorId);
+        b.HasIndex(x => x.AsignacionAnteriorId).IsUnique();
         b.HasIndex(x => new { x.OperacionId, x.Fila }).IsUnique();
         b.HasIndex(x => x.FechaSalida);
         b.Property(x => x.FechaSalida).HasPrecision(6);

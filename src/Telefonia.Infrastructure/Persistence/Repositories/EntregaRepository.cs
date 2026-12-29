@@ -4,7 +4,7 @@ internal sealed class EntregaRepository(AppDbContext db) : IEntregaRepository
 {
     private IQueryable<AsignacionDispositivo> PorDevolver => db.Set<AsignacionDispositivo>()
         .Where(x => x.Hasta == null && (!x.Empleado.Activo ||
-            db.Set<Entrega>().Any(y => y.AnteriorId == x.DispositivoId && y.FechaRecepcion != null)));
+            db.Set<Entrega>().Any(y => y.AsignacionAnteriorId == x.Id && y.FechaRecepcion != null)));
 
     public Task<HashSet<long>> PendientesAsync(long[] ids, CancellationToken ct) =>
         ids.Length == 0 ? Task.FromResult(new HashSet<long>()) :
@@ -25,8 +25,8 @@ internal sealed class EntregaRepository(AppDbContext db) : IEntregaRepository
     public Task<List<Entrega>> OperacionAsync(Guid operacion, CancellationToken ct) =>
         db.Set<Entrega>().AsNoTracking().Where(x => x.OperacionId == operacion).OrderBy(x => x.Fila).ToListAsync(ct);
 
-    public Task<bool> TieneRecambioAsync(long dispositivoId, CancellationToken ct) =>
-        db.Set<Entrega>().AnyAsync(x => x.AnteriorId == dispositivoId, ct);
+    public Task<bool> TieneRecambioAsync(long asignacionId, CancellationToken ct) =>
+        db.Set<Entrega>().AnyAsync(x => x.AsignacionAnteriorId == asignacionId, ct);
 
     private IQueryable<Entrega> Lectura => db.Set<Entrega>().AsNoTracking()
         .Include(x => x.Empleado).Include(x => x.Receptor).Include(x => x.Dispositivo)
@@ -52,7 +52,7 @@ internal sealed class EntregaRepository(AppDbContext db) : IEntregaRepository
         if (f.Medio.HasValue) q = q.Where(x => x.Medio == (byte)f.Medio.Value);
         if (f.Desde is { } desde) q = q.Where(x => x.FechaSalida >= desde.UtcDateTime);
         if (f.Hasta is { } hasta) q = q.Where(x => x.FechaSalida < hasta.UtcDateTime);
-        if (f.Pendientes) q = q.Where(x => x.FechaRecepcion == null ||
+        if (f.Pendientes) q = q.Where(x => (!f.SoloDevoluciones && x.FechaRecepcion == null) ||
             PorDevolver.Any(y => y.EntregaId == x.Id));
         return q.OrderByDescending(x => x.FechaSalida).ThenByDescending(x => x.Id).PaginaAsync(f.Pagina, f.Tamano, ct);
     }

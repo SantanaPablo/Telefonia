@@ -14,6 +14,7 @@ public sealed class CambiarPlanHandler(Permisos permisos, ILineaRepository linea
     {
         var d = m.Datos;
         var linea = await lineas.BuscarAsync(m.Id, ct) ?? throw Falta("la línea");
+        ExigirCorporativa(linea);
         a.Linea = linea;
         var fecha = Instante(d.FechaEfectiva);
         a.Detallar("FechaEfectiva", null, fecha);

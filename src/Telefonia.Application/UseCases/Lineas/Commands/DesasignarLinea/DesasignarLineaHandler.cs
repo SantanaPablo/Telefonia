@@ -12,14 +12,15 @@ public sealed class DesasignarLineaHandler(Permisos permisos, ILineaRepository l
     IUnitOfWork unidad, IAuditoriaRepository auditoria, TimeProvider reloj)
     : Escritura<DesasignarLineaCommand, DesasignacionConfirmada>(permisos, unidad, auditoria, reloj, "Lineas", "DesasignarLinea")
 {
-    protected override DesasignacionConfirmada Resultado(DesasignarLineaCommand m, RegistroCambio cambio) =>
-        new(m.Id, cambio.OperacionId, cambio.Linea!.Numero, m.Datos.AsignacionId, Instante(m.Datos.FechaEfectiva),
-            m.Datos.Uso?.DispositivoId, m.Datos.Uso?.LineaNuevaId);
+    protected override Task<DesasignacionConfirmada> Resultado(DesasignarLineaCommand m, RegistroCambio cambio, CancellationToken ct) =>
+        Task.FromResult(new DesasignacionConfirmada(m.Id, cambio.OperacionId, cambio.Linea!.Numero, m.Datos.AsignacionId, Instante(m.Datos.FechaEfectiva),
+            m.Datos.Uso?.DispositivoId, m.Datos.Uso?.LineaNuevaId));
 
     protected override async Task Aplicar(DesasignarLineaCommand m, RegistroCambio a, CancellationToken ct)
     {
         var d = m.Datos;
         var linea = await lineas.BuscarAsync(m.Id, ct) ?? throw Falta("la línea");
+        ExigirCorporativa(linea);
         a.Linea = linea;
         var fecha = Instante(d.FechaEfectiva);
         a.Detallar("FechaEfectiva", null, fecha);

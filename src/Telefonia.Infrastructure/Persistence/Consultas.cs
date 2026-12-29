@@ -24,13 +24,13 @@ internal sealed class Consultas(AppDbContext db) : IConsultas
         if (modulo != null) q = q.Where(x => x.Modulo == modulo);
         if (accion != null) q = q.Where(x => x.Accion == accion);
         if (referencia.HasValue) q = q.Where(x => (x.CuentaId ?? x.MarcaId ?? x.ModeloId ?? x.DispositivoId
-            ?? x.EmpleadoId ?? x.PrestadorId ?? x.PlanId ?? x.LineaId ?? x.EntregaId) == referencia);
+            ?? x.EmpleadoId ?? x.PrestadorId ?? x.PlanId ?? x.LineaId ?? x.EntregaId ?? x.MotivoDevolucionId) == referencia);
         return q.OrderByDescending(x => x.Id).Select(x => new Cambio(x.OperacionId, x.UsuarioId,
             x.RegistradoUtc, x.Modulo, x.Accion,
             x.CuentaId.HasValue ? "Usuario" : x.MarcaId.HasValue ? "Marca" : x.ModeloId.HasValue ? "Modelo" :
             x.DispositivoId.HasValue ? "Dispositivo" : x.EmpleadoId.HasValue ? "Empleado" :
-            x.PrestadorId.HasValue ? "Prestador" : x.PlanId.HasValue ? "PlanServicio" : x.LineaId.HasValue ? "Linea" : "Entrega",
-            (x.CuentaId ?? x.MarcaId ?? x.ModeloId ?? x.DispositivoId ?? x.EmpleadoId ?? x.PrestadorId ?? x.PlanId ?? x.LineaId ?? x.EntregaId)!.Value,
+            x.PrestadorId.HasValue ? "Prestador" : x.PlanId.HasValue ? "PlanServicio" : x.LineaId.HasValue ? "Linea" : x.EntregaId.HasValue ? "Entrega" : "MotivoDevolucion",
+            (x.CuentaId ?? x.MarcaId ?? x.ModeloId ?? x.DispositivoId ?? x.EmpleadoId ?? x.PrestadorId ?? x.PlanId ?? x.LineaId ?? x.EntregaId ?? x.MotivoDevolucionId)!.Value,
             x.Detalles.Select(d => new Detalle(d.Campo, d.Antes, d.Despues)).ToList())).ToListAsync(ct);
     }
 

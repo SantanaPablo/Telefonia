@@ -1,6 +1,6 @@
 namespace Telefonia.API.Contracts;
 
-public record AltaRequest(long ModeloId, string ImeiPrincipal, PropietarioEquipo Propietario,
+public record AltaRequest(long ModeloId, string ImeiPrincipal, string Propietario,
     CondicionStock CondicionStock, Evaluacion Evaluacion, UsoEquipo? UsoPermitido, string? ImeiSecundario,
     DateOnly? FechaClaro, string? CondicionFisica, string? Observaciones, string? Motivo)
 {
@@ -11,7 +11,7 @@ public record AltaRequest(long ModeloId, string ImeiPrincipal, PropietarioEquipo
 public record FilaAltaRequest(string? ImeiPrincipal, string? ImeiSecundario, DateOnly? FechaClaro,
     string? CondicionFisica, string? Observaciones, string? Motivo, Evaluacion? Evaluacion, UsoEquipo? UsoPermitido);
 
-public record LoteRequest(long ModeloId, PropietarioEquipo Propietario, CondicionStock CondicionStock,
+public record LoteRequest(long ModeloId, string Propietario, CondicionStock CondicionStock,
     Evaluacion? Evaluacion, UsoEquipo? UsoPermitido, List<FilaAltaRequest> Filas)
 {
     public List<AltaEquipo> Mapear() => Filas.Select(f => new AltaEquipo(ModeloId,
