@@ -3,7 +3,7 @@ namespace Telefonia.Application.Rules.Lineas;
 public record DatosEmpleado(string Legajo, string Nombre, string Apellido, string? Correo = null,
     string? Cargo = null, string? Sector = null, string? Base = null, string? Gerencia = null, string? Cabecera = null);
 public record EmpleadoDto(long EmpleadoId, string Legajo, string Nombre, string Apellido, bool Activo,
-    ContextoLaboral? Laboral, List<LineaEmpleado>? Asignaciones = null);
+    ContextoLaboral? Laboral, List<LineaEmpleado>? Asignaciones = null, List<Rules.Entregas.EquipoEmpleado>? Equipos = null);
 public record ContextoLaboral(string? Correo, string? Cargo, string? Sector, string? Base, string? Gerencia, string? Cabecera);
 public record PrestadorDto(long PrestadorId, string Nombre);
 public record PlanDto(long PlanId, string NombreServicio, PrestadorDto Prestador);

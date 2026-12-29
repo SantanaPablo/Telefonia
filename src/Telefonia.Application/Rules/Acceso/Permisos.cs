@@ -20,10 +20,10 @@ public sealed class Permisos(ISesionRepository sesiones, IActor actor, TimeProvi
     }
     public static Perfil Proyectar(Usuario usuario) => new(usuario.Id, usuario.Nombre, usuario.Rol.Nombre,
         usuario.Rol.Nombre == Admin
-            ? ["MiCuenta", "AdministrarUsuarios", "ConsultarAuditoria", "ConsultarInventario", "GestionarCatalogos", "GestionarInventario", "ConsultarLineas", "GestionarLineas", "ConsultarEmpleados", "GestionarEmpleados"]
+            ? ["MiCuenta", "AdministrarUsuarios", "ConsultarAuditoria", "ConsultarInventario", "GestionarCatalogos", "GestionarInventario", "ConsultarLineas", "GestionarLineas", "ConsultarEmpleados", "GestionarEmpleados", "ConsultarEntregas", "GestionarEntregas", "ConsultarPendientes"]
             : PuedeGestionar(usuario)
-                ? ["MiCuenta", "ConsultarInventario", "GestionarCatalogos", "GestionarInventario", "ConsultarLineas", "GestionarLineas", "ConsultarEmpleados", "GestionarEmpleados"]
-                : ["MiCuenta", "ConsultarInventario", "ConsultarLineas", "ConsultarEmpleados"]);
+                ? ["MiCuenta", "ConsultarInventario", "GestionarCatalogos", "GestionarInventario", "ConsultarLineas", "GestionarLineas", "ConsultarEmpleados", "GestionarEmpleados", "ConsultarEntregas", "GestionarEntregas", "ConsultarPendientes"]
+                : ["MiCuenta", "ConsultarInventario", "ConsultarLineas", "ConsultarEmpleados", "ConsultarEntregas", "ConsultarPendientes"]);
 
     public static bool Vigente(Sesion s, DateTime ahora, Politica p) =>
         !s.Revocada && s.Usuario.Activo && ahora < s.InicioUtc.AddHours(p.DuracionHoras)

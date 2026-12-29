@@ -13,6 +13,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IConsultas, Consultas>();
+        services.AddScoped<IEntregaRepository, EntregaRepository>();
         services.AddScoped<IEmpleadoRepository, EmpleadoRepository>();
         services.AddScoped<IPrestadorRepository, PrestadorRepository>();
         services.AddScoped<IPlanServicioRepository, PlanServicioRepository>();

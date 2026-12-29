@@ -1,5 +1,9 @@
 # Telefonía · Arquitectura y decisiones de desarrollo
 
+La [guía de E3](E3.md) cubre la migración EntregasE3, entrega por unidad y asignación temporal o permanente. Entrega conserva la línea opcional y las condiciones al salir. AsignacionDispositivo conserva los períodos de responsabilidad. Movimiento y Auditoria referencian el documento por ID. La SD externa es opcional y repetible.
+
+Los handlers tipados de entrega, lote, despacho y recepción comparten la validación de filas y la confirmación de la operación en Application. El repositorio de entregas comparte AppDbContext y la unidad de trabajo de E2. El despacho cambia la disponibilidad. La recepción se confirma en otra transacción, con operador, fecha y reintento propios. Los pendientes se consultan desde los envíos y las asignaciones abiertas, sin crear una segunda bandeja persistida.
+
 La [guía de E2](E2.md) cubre empleados, prestadores, planes y líneas. La migración `PersonasLineasE2` agrega siete entidades y referencias de auditoría a Empleado, Prestador, PlanServicio y Linea. Los borradores v2 quedan como referencia.
 
 Los handlers de escritura de E2 comparten el inicio de la unidad de trabajo, la autorización, el control de reintentos y el guardado con auditoría en `UseCases/Lineas/Escritura.cs`. Cada handler aplica su operación. `Rules/Lineas` concentra las validaciones y proyecciones comunes. La clave de reintento y la huella se guardan como resúmenes en la auditoría principal. El reemplazo comparte la operación con la auditoría de la segunda línea.

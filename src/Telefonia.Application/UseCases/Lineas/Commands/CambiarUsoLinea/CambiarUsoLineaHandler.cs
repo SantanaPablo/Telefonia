@@ -32,8 +32,9 @@ public sealed class CambiarUsoLineaHandler(Permisos permisos, ILineaRepository l
         if (d.Destino is { } destino)
         {
             ValidarDestino(destino);
-            if (destino.DispositivoId is long id && await equipos.ParaActualizarAsync(id, ct) == null)
-                throw Falta("el dispositivo");
+            if (destino.DispositivoId is long id)
+                ValidarEquipoReceptor(await equipos.ParaActualizarAsync(id, ct),
+                    linea.Asignaciones.Single(x => x.Hasta == null).EmpleadoId);
             linea.Usos.Add(new() { Desde = fecha, DispositivoId = destino.DispositivoId,
                 EsEquipoPropio = destino.EsEquipoPropio, DescripcionEquipoPropio = destino.DescripcionEquipoPropio });
             a.Detallar("UsoNuevo", null, destino.DispositivoId?.ToString() ?? "Propio");

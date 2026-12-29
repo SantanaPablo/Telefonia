@@ -38,8 +38,9 @@ public sealed class RegistrarLineaHandler(Permisos permisos, ILineaRepository li
         {
             if (!d.EmpleadoId.HasValue) throw Conflicto("El uso informado requiere titular en esta etapa.");
             ValidarDestino(destino);
-            if (destino.DispositivoId is long id && await equipos.ParaActualizarAsync(id, ct) == null)
-                throw Falta("el dispositivo");
+            if (destino.DispositivoId is long id)
+                ValidarEquipoReceptor(await equipos.ParaActualizarAsync(id, ct),
+                    d.EmpleadoId.Value);
             linea.Usos.Add(new() { Desde = fecha, DispositivoId = destino.DispositivoId,
                 EsEquipoPropio = destino.EsEquipoPropio, DescripcionEquipoPropio = destino.DescripcionEquipoPropio });
             a.Detallar("UsoNuevo", null, destino.DispositivoId?.ToString() ?? "Propio");

@@ -1,6 +1,6 @@
 # Telefonía · Mapa de controllers y contratos HTTP
 
-**Backend E0–E2** · Swagger incluye 52 operaciones, 21 de ellas en [E2](E2.md). Las etapas posteriores siguen como propuestas.
+**Backend E0–E3** · Swagger incluye 61 operaciones, 9 nuevas en [E3](E3.md). Las etapas posteriores siguen como propuestas.
 
 **E0 implementada** · [Guía de ejecución](E0.md). El ingreso devuelve el JWT en el encabezado Authorization y el perfil en el cuerpo. Se exponen 14 operaciones.
 
@@ -103,7 +103,7 @@ Las consultas devuelven 200 salvo indicación expresa. Las listas vacías son v�
 | Dispositivos | PATCH /api/dispositivos/{id}/observaciones | ActualizarObservacionesCommand | Gestión · solo nota, con versión y motivo. | RN04, RN31 |
 | Dispositivos | POST /api/dispositivos/{id}/correcciones | CorregirDispositivoCommand | Gestión sujeta a D10 y D13. Diferida. Corrección fundada de un dato histórico específico. | RN01, RN04, RN31 |
 | Historial | GET /api/dispositivos/{id}/historial | ConsultarHistorialQuery | Lectura · movimientos por fecha efectiva e ID, con enlaces a la gestión de origen. | RN05, RN27 |
-| Historial | POST /api/historial/busqueda | BuscarGestionesQuery | Diferida. Incorporar línea, legajo, SD, orden y caja al habilitar cada módulo. | RN05, RN27 |
+| Historial | POST /api/historial/busqueda | BuscarGestionesQuery | Lectura · entregas por IMEI, línea, legajo y SD. Orden y caja en etapas posteriores. | RN05, RN27 |
 
 El prefijo compartido de ficha e historial no duplica rutas. El cliente abre la misma ficha por ID desde inventario, historial o un documento. Buscar un IMEI exacto por cuerpo evita confundir la búsqueda con filtros de lista. En la búsqueda general, una línea sin equipo devuelve una referencia de línea.
 
@@ -142,7 +142,8 @@ El prefijo compartido de ficha e historial no duplica rutas. El cliente abre la 
 | Entregas | POST /api/entregas | RegistrarEntregaCommand | Gestión · 201, entrega en mano y vínculos de la misma operación. | RN03, RN11, RN12 |
 | Entregas | POST /api/entregas/lotes/revision | RevisarEntregasQuery | Gestión · validar destinatarios, restricciones y líneas por fila. | RN03, RN11, RN12, RN30 |
 | Entregas | POST /api/entregas/lotes | RegistrarEntregasCommand | Gestión · 201, una entrega por fila, todas confirmadas juntas. | RN03, RN11, RN12, RN30 |
-| Entregas | POST /api/entregas/despachos | RegistrarDespachoCommand | Gestión · variante diferida por D05. Salida con medio y guía. | RN15 |
+| Entregas | POST /api/entregas/despachos | RegistrarDespachoCommand | Gestión · 201. Salida en tránsito por correo interno o Jet Paq. | RN15 |
+| Entregas | POST /api/entregas/{id}/recepcion | RegistrarRecepcionCommand | Gestión · 200. Carga manual de recepción y comienzo de la responsabilidad. | RN15 |
 | Pendientes | GET /api/pendientes | ConsultarPendientesQuery | Lectura · total y filas de la misma consulta con enlace a la gestión. | RN12, RN19, RN21, RN24, RN27 |
 | Devoluciones | GET /api/devoluciones/pendientes | ListarDevolucionesPendientesQuery | Lectura · especialización de pendientes de recambio. | RN12, RN13 |
 | Devoluciones | POST /api/devoluciones | RegistrarDevolucionCommand | Gestión · 201, recepción real con asignación y recambio opcional. | RN12, RN13 |
@@ -198,7 +199,7 @@ Los reportes devuelven una vista previa en JSON o un PDF según el formato solic
 | ConsultarHistorial | ID, página y tamaño. | Ordenar por fecha efectiva e ID. Relacionar cada movimiento con su propia gestión. | Total y movimientos con estado previo y posterior, responsable, uso de línea, motivo y referencias permitidas. |
 | ActualizarObservaciones | Texto nuevo, motivo de corrección si cambia un valor existente y referencia de versión leída. | Controlar edición concurrente. Conservar anterior, nuevo, autor y momento sin generar una entrega o un cambio de estado. | Nota vigente y versión actualizada. El detalle administrativo se consulta por Auditoría. |
 | DesasignarLinea | ID de línea, asignación vigente esperada, fecha efectiva y, si está instalada, decisión de retiro o línea de reemplazo. | Cerrar solo esa titularidad. Validar reemplazo del mismo empleado, vigente y sin uso incompatible. Conservar el responsable del equipo y los demás números. | Número liberado, vínculo cerrado, equipo y uso resultante. D02 mantiene abierta la política del plan. |
-| RegistrarEntrega | SD, instante, equipo, empleado, modalidad, línea si corresponde y observaciones. Anterior y resultado si se conocen. | Usar la condición vigente al salir. Confirmar entrega, asignación, uso cuando corresponda, movimiento y auditoría en conjunto. | ID de entrega, referencias a las unidades, estado de cada una y pendiente del anterior cuando corresponda. |
+| RegistrarEntrega | SD opcional y repetible, instante, equipo, empleado, modalidad, receptor por empleado o texto, hasta una línea activa y observaciones. Anterior si es recambio. | Conservar las condiciones de stock y física al salir. Confirmar entrega, asignación, uso cuando corresponda, movimiento y auditoría en conjunto. | ID de entrega, referencias a las unidades, estado de cada una y pendiente del anterior cuando corresponda. |
 | RegistrarDevolucion | Asignación vigente, fecha efectiva, motivo, destino y referencia de entrega si aplica. | Cerrar los vínculos físicos correspondientes. Conservar titularidad de la línea salvo acción explícita. Verificar aptitud antes de ofrecer. | Equipo, destino, movimiento y pendiente resuelto. |
 | IniciarReparacion | Original, fecha, orden, falla, período informado, cobertura y observaciones si se conocen. Informar retiro de línea y préstamo solo si ocurren. | Conservar la situación al ingreso. Validar que el muleto sea otro equipo y esté disponible. Aplicar F05. | ID y número de orden, situación del original, del préstamo y de la línea. |
 | DespacharCaja | ID de caja, fecha efectiva y versión del contenido revisado. | Revalidar caja abierta, contenido no vacío y elegibilidad. Fijar detalle, orden y observaciones. | Caja cerrada, fecha, cantidad y referencia del comprobante. |

@@ -3,6 +3,8 @@ namespace Telefonia.Domain.Entidades;
 public sealed class Auditoria
 {
     public long Id { get; set; }
+    public long? EntregaId { get; set; }
+    public Entrega? Entrega { get; set; }
     public Guid OperacionId { get; set; }
     public long? UsuarioId { get; set; }
     public Usuario? Usuario { get; set; }

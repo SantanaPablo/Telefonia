@@ -256,17 +256,17 @@ En la demo, «Sin asignar» significa sin titular vigente. Una baja del servicio
 
 | Momento | Actuación del operador | Respuesta del sistema |
 |---|---|---|
-| Preparación | Ingresar SD, empleado, equipo, fecha y medio. Seleccionar línea si corresponde. | Mostrar solo las líneas vigentes del empleado y los equipos aptos. Si hay varias líneas, dejar la elección al operador. |
+| Preparación | Ingresar empleado, equipo, fecha y medio. Informar SD si existe. Seleccionar una línea si corresponde. | Mostrar las líneas activas con titularidad vigente del empleado y los equipos aptos. Si hay varias líneas, dejar la elección al operador. |
 | Recambio opcional | Identificar el anterior si existe y registrar solo el resultado conocido. | Mostrar ambos IMEI. Rechazar que sean el mismo dispositivo. Mantener visible un anterior pendiente. |
 | Confirmación en mano | Revisar modalidad temporal o permanente, condición al salir, receptor y notas aplicables. | Revalidar disponibilidad y vínculos. Registrar entrega, asignación, uso de línea cuando corresponda y movimientos de las unidades afectadas. Quitar el nuevo del stock. |
 | Envío | Registrar medio y guía cuando corresponda. | Correo interno y Jet Paq se presentan como variantes a validar. Distinguir salida de recepción. No activar automáticamente una responsabilidad incierta. |
 | Conflicto | Revisar el aviso y refrescar la lista. | Si otra gestión ya tomó el equipo, no se crea la entrega ni se pierde el vínculo de la línea anterior. |
 
-La primera entrega demostrable es en mano. D02 y D05 condicionan los casos sin línea y por despacho. No exigir un equipo anterior a alguien que usaba su propio teléfono.
+La primera entrega demostrable es en mano. Según las [decisiones de E3](PROPUESTA_E3.md), se admite entregar sin línea o con una línea activa del destinatario, incluso sin plan. Las demás se gestionan por separado. La SD es una referencia externa opcional, alfanumérica, repetible y consultable. El receptor puede ser un empleado o indicarse en texto libre. Conservar ambas condiciones al salir. No exigir un equipo anterior a alguien que usaba su propio teléfono ni inferir recambio por tener otros dispositivos.
 
 ### F04 · Devolución y equipo anterior
 
-Vincular el anterior con la misma SD cuando existe un recambio. Puede haberse entregado el nuevo y continuar pendiente el anterior. Al trasladar la línea, finalizar el uso anterior sin deducir una devolución física.
+Vincular el anterior con la entrega de recambio y con la SD si existe. Puede haberse entregado el nuevo y continuar pendiente el anterior. Al trasladar la línea, finalizar el uso anterior sin deducir una devolución física.
 
 - **Devuelto.** Registrar fecha real, motivo y destino. Cerrar la responsabilidad correspondiente y el uso que siga abierto. Revisar condición y aptitud antes de ofrecerlo.
 - **Robado o extraviado.** Registrar el resultado conocido, excluirlo del stock y mantener vacía la fecha de devolución. Resolver el cierre de responsabilidad según D09.
@@ -419,7 +419,7 @@ No es necesario hacer una entrevista previa para la primera demo. Mostrar el cas
 | D02 | Número sin empleado identificado | Para la demo admitir números sin titular y conservar plan y estado al desasignar. Confirmar esta práctica, el alta sin plan y la instalación en stock. Se admiten varias líneas por equipo. No inferir relaciones por el número escrito. |
 | D03 | Aptitud y uso | Aplicar F01. Solo muleto, permanente o ambos. El uso sin definir solo se admite en revisión. Sin inferencias por color. |
 | D04 | Original en reparación y B prestado | Validar responsabilidad durante la reparación, cierre por irreparable y autorización para dejar B permanente. Probar las alternativas del guion. |
-| D05 | Envío con guía y sin acuse | Acordar cuándo pasa la responsabilidad y cómo registrar recepción. La primera demostración confirma solo entregas en mano. |
+| D05 | Envío con guía y sin acuse | El operador registra manualmente la recepción. La responsabilidad comienza en la fecha efectiva de recepción. Antes permanece en tránsito y fuera del stock disponible. |
 | D06 | Muleto de Claro sin IMEI o sustituido durante la orden | Resolver identificación y cantidad de préstamos por gestión. No inventar IMEI ni reemplazar el historial anterior. |
 | D07 | Vista previa de caja | Definir qué usuario figura, cuándo ocurre la baja y qué correcciones se permiten. Mantener separado el despacho. |
 | D08 | Comprobantes y listados | Confirmar formatos, firmas y exportaciones. Preparar primero la vista previa de caja. |
@@ -429,5 +429,7 @@ No es necesario hacer una entrevista previa para la primera demo. Mostrar el cas
 | D12 | Acceso E0 | Ingreso con legajo y contraseña. Alta activa y restablecimiento por administrador. Sin comprobantes ni correo de acceso. |
 | D13 | Auditoría y correcciones | Acordar alcance de consulta, conservación, recuperación desde respaldos y autorización de correcciones. |
 | D14 | Inicio en Equipos y lista de pendientes | Validar si prefieren comenzar por pendientes, qué hechos los cierran y si existen plazos para avisos. |
+
+**Egreso de empleados.** Una vez resueltas las líneas empresariales se permite la baja aun si hay equipos a devolver. Se mantiene la responsabilidad abierta y el pendiente. Los traspasos definitivos a particulares de líneas o equipos conservarán fecha, SD y observación. Su registro se propone para E4. La baja y el traspaso interno de una línea no acreditan salida del patrimonio.
 
 **Condición de entrega a desarrollo.** Cada historia debe identificar su operación, reglas y pruebas. Una decisión abierta limita solo la variante afectada. Los escenarios de este documento son criterios para verificar en el futuro. La revisión documental no certifica software implementado.

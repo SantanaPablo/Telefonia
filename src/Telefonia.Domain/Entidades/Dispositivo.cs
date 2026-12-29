@@ -3,6 +3,8 @@ namespace Telefonia.Domain.Entidades;
 public sealed class Dispositivo
 {
     public long Id { get; set; }
+    public List<AsignacionDispositivo> Asignaciones { get; set; } = [];
+    public List<UsoLineaEquipo> Usos { get; set; } = [];
     public long ModeloId { get; set; }
     public Modelo Modelo { get; set; } = null!;
     public string ImeiPrincipal { get; set; } = null!;

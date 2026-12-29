@@ -29,6 +29,7 @@ services.AddSingleton(politica);
 services.AddHttpContextAccessor();
 services.AddScoped<IActor, Actor>();
 services.AddScoped<Permisos>();
+services.AddScoped<Telefonia.Application.UseCases.Entregas.PreparacionEntrega>();
 services.AgregarInfraestructura(conexion);
 foreach (var tipo in typeof(Permisos).Assembly.GetTypes().Where(t => t.IsClass && !t.IsAbstract))
     foreach (var contrato in tipo.GetInterfaces().Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IHandler<,>)))

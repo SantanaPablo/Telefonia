@@ -93,11 +93,11 @@ Implementación del [backend E2](E2.md) en `Rules/Lineas/Fichas.cs` y `Vigencias
 
 | Regla | Situación y operación | Resultado y rechazo |
 |---|---|---|
-| RN11 | Entrega en mano desde Disponible. | Aplicar RN03, RN07–10. Registrar condición al salir, SD, destinatario, modalidad, fecha, medio, nota y uso informado. Pasar a Asignado con su modalidad. Rechazar la entrega permanente de un equipo restringido a muleto. |
-| RN12 | Se entrega un reemplazo y el anterior aún no volvió. | Validar que sean unidades distintas y que el anterior corresponda al empleado. Dejar el anterior pendiente y fuera del stock. Mover la línea solo si se informa. Conservar el vínculo con la SD. |
+| RN11 | Entrega en mano desde Disponible. | Aplicar RN03, RN07–10. Conservar condición de stock y condición física conocida, SD opcional, destinatario, receptor, modalidad, fecha, medio y nota. Admitir cero o una línea activa del destinatario con o sin plan. Pasar a Asignado con su modalidad. Rechazar la entrega permanente de un equipo restringido a muleto. |
+| RN12 | Se entrega un reemplazo y el anterior aún no volvió. | Validar que sean unidades distintas y que el anterior corresponda al empleado. Dejar el anterior pendiente y fuera del stock. Mover la línea solo si se informa. Vincular ambos a la entrega, con SD si existe. Una entrega adicional no genera un recambio implícito. |
 | RN13 | Se recibe el anterior o una unidad sin recambio. | Verificar asignación abierta. Registrar fecha real, motivo y destino. Cerrar asignación y uso vigente de esa unidad. Dejar en revisión o habilitar en el mismo acto si se verificó aptitud. No tocar una línea ya trasladada al reemplazo. |
 | RN14 | Se informa robo o extravío. | Registrar el incidente y excluir del stock. No inventar una recepción o una fecha de devolución. Definir con D09 el cierre de responsabilidad y el tratamiento de la línea. |
-| RN15 | Salida por correo interno o Jet Paq. | Apartar del stock y conservar datos de expedición. Una guía no prueba recepción. La activación del responsable y el registro de recepción esperan D05. La primera entrega validable es en mano. |
+| RN15 | Salida por correo interno o Jet Paq. | Apartar del stock y conservar datos de expedición. Una guía no prueba recepción. El operador registra manualmente la recepción. La responsabilidad y el uso informado comienzan en ese instante. |
 
 ### F05 · Reparaciones y muletos
 
@@ -136,7 +136,7 @@ Implementación del [backend E2](E2.md) en `Rules/Lineas/Fichas.cs` y `Vigencias
 |---|---|---|
 | Línea libre | Cerrar titularidad y conservar plan. | D02. Saber si existe stock sin empleado, con qué plan y si se instala una línea antes de la entrega. |
 | Equipo con nota restrictiva | Mostrar la advertencia y aplicar el uso permitido confirmado. | D03. Distinguir aptitud, restricciones por destinatario e instrucciones informales. |
-| Envío o incidente | Excluir la unidad del stock. | D05 y D09. Momento de transferencia o cierre de responsabilidad. |
+| Envío o incidente | Excluir la unidad del stock. | D05 resuelta con recepción manual. D09 mantiene abierto el cierre por incidente. |
 | Reparación y préstamo | Separar resolución, retorno y cierre del préstamo. | D04 y D06. Autorización para permanencia y devolución al proveedor. |
 | SCRAP | Fijar la observación por unidad y despachar una caja por vez. | D07 y D08. Usuario del comprobante, baja formal y formato. |
 

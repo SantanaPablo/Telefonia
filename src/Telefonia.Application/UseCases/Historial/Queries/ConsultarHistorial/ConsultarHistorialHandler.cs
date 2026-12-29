@@ -6,10 +6,10 @@ public sealed class ConsultarHistorialHandler(
 {
     public async Task<List<MovimientoDto>> Handle(ConsultarHistorialQuery m, CancellationToken ct)
     {
-        await permisos.InventarioAsync(false, ct);
+        var actor = await permisos.InventarioAsync(false, ct);
         var movimientos = await lectura.HistorialAsync(m.Id, ct);
         if (movimientos.Count == 0 && await lectura.BuscarAsync(m.Id, null, ct) == null)
             throw new Rechazo(Motivo.Inexistente, "Equipo inexistente.");
-        return movimientos.Select(Disponibilidad.Proyectar).ToList();
+        return movimientos.Select(x => Disponibilidad.Historial(x, actor)).ToList();
     }
 }

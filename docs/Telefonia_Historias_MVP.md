@@ -1,5 +1,9 @@
 # Telefonía móvil · Historias para la primera versión
 
+## Estado de E3 en el backend
+
+La [guía de entregas](E3.md) cubre los bloques 3 y 4, las consultas de HU44 y las entregas de HU47. La API diferencia la salida en mano, el despacho y la recepción manual. En E3 se conserva la responsabilidad al dar de baja al empleado y se calculan los pendientes. La resolución de devoluciones y el registro de traspasos definitivos a particulares quedan propuestos para E4. La corrección de guía de PA21 espera D13. La navegación y el estado de pantalla corresponden a React.
+
 ## Estado de E2 en el backend
 
 La [guía de empleados, líneas y planes](E2.md) cubre HU06–11 y los supuestos de la demo. PA04, PA35 y PA45 se verificaron por HTTP con MySQL aislado. La responsabilidad de equipos y la conservación de la entrega original en PA36 corresponden a E3.
@@ -27,7 +31,7 @@ Cada etapa termina con una demostración verificable. Se conservan los identific
 | E0 · Preparación y acceso | HU40–43 y HU45 | Crear la base de la solución, validar proveedor de prueba, acceso y roles. Preparar auditoría. Registrar diferencias con v2. |
 | E1 · Inventario | Bloque 1, consulta de alta del 4, HU43, HU44 y HU46 | Registrar una unidad sin empleado, encontrarla por ambos IMEI y ver un solo movimiento inicial. Revisar y confirmar altas por lote. |
 | E2 · Personas y líneas | Bloque 2 | Consultar al empleado con su línea y plan sin inventariar su teléfono personal. |
-| E3 · Entrega e historial | Bloques 3 y 4 | Completar en mano la primera demo. Probar reversión y doble entrega. Despacho sujeto a D05. |
+| E3 · Entrega e historial | Bloques 3 y 4 | Completar en mano la primera demo. Probar reversión y doble entrega. Despacho y recepción manual según D05. |
 | E4 · Recambio y reparación | Bloques 5 y 6 | Probar las dos ramas del guion funcional, incluidas las fechas de préstamo. |
 | E5 · SCRAP y documentación | Bloques 7 y 8 | Preparar una caja, previsualizar, despachar y recuperar el contenido desde el historial. |
 
@@ -111,23 +115,23 @@ Como operador quiero administrar el número de un empleado aunque hoy use su pro
 
 Como operador quiero elegir el equipo disponible, el empleado y su línea para registrar la salida sin volver a cargar la asignación.
 
-- [ ] El sistema muestra las líneas vigentes del empleado. Si tiene varias, el operador elige la correspondiente.
-- [ ] Se registran SD, fecha, modalidad, observaciones y, según corresponda, receptor o guía. Se conserva la condición del equipo al entregarlo.
-- [ ] En una entrega en mano se generan juntos la entrega, la asignación temporal o permanente, el vínculo con la línea si corresponde y el movimiento. El dispositivo deja de estar disponible.
-- [ ] Si dos operadores intentan entregar el mismo dispositivo, solo una entrega se confirma. Si falla la operación, no queda una asignación parcial.
-- [ ] Para correo interno y Jet Paq, distinguir fecha de despacho de recepción. Queda por acordar cuándo empieza la responsabilidad del destinatario.
+- [x] El sistema muestra las líneas vigentes del empleado. Si tiene varias, el operador elige la correspondiente.
+- [x] Se registran SD opcional y repetible, fecha, modalidad, observaciones y, según corresponda, receptor o guía. Se conservan las condiciones de stock y física al salir. Se admite cero o una línea activa por entrega. Las demás se gestionan de manera independiente.
+- [x] En una entrega en mano se generan juntos la entrega, la asignación temporal o permanente, el vínculo con la línea si corresponde y el movimiento. El dispositivo deja de estar disponible.
+- [x] Si dos operadores intentan entregar el mismo dispositivo, solo una entrega se confirma. Si falla la operación, no queda una asignación parcial.
+- [x] Para correo interno y Jet Paq, distinguir fecha de despacho de recepción. La responsabilidad del destinatario empieza al recibir.
 - [ ] Antes de confirmar, veo el uso permitido y las observaciones completas de cada unidad incluso si ingresé por un acceso directo. Si son varias entregas, puedo indicar notas distintas por fila.
 
 ### 4. Comprobar la trazabilidad · HU15, HU16, HU17, HU36
 
 Como operador quiero buscar un equipo por cualquiera de sus IMEI y reconstruir su ciclo de vida completo desde una sola ficha.
 
-- [ ] El buscador general encuentra el equipo aunque ya no esté disponible. La cabecera muestra la situación actual y la cronología conserva las asignaciones y líneas de cada período conocido.
+- [x] El buscador general encuentra el equipo aunque ya no esté disponible. La cabecera muestra la situación actual y la cronología conserva las asignaciones y líneas de cada período conocido.
 - [ ] Desde el resultado de una operación por lote puedo abrir el historial individual. Desde cada movimiento puedo consultar la gestión de origen según permisos y volver al mismo equipo.
 - [ ] Si hay original y muleto en una reparación, puedo pasar de una ficha a la otra sin mezclar sus movimientos.
 
-- [ ] Al buscar el IMEI veo el alta y la entrega en orden cronológico, con fecha, responsable y referencia a la SD.
-- [ ] Puedo llegar a la misma gestión desde empleado, número de línea y SD. Al incorporar reparaciones también se busca por orden.
+- [x] Al buscar el IMEI veo el alta y la entrega en orden cronológico, con fecha, responsable y referencia a la SD.
+- [x] Puedo llegar a la misma gestión desde empleado, número de línea y SD. Al incorporar reparaciones también se busca por orden.
 - [ ] Si el equipo se devuelve, la entrega conserva el usuario y la condición de aquel momento. El último responsable surge del historial.
 
 **Prueba de la primera demostración.** Elena tiene una línea con plan de 10 GB y usa un teléfono propio. Se le entrega un equipo corporativo por una SD ficticia. Buscar el IMEI debe mostrar la entrega y buscar el número debe devolver a Elena con el mismo plan. Intentar entregar ese IMEI por segunda vez debe fallar.
@@ -176,7 +180,7 @@ Cada Command o Query se resuelve con un handler propio en Application. Los casos
 |---|---|---|---|
 | 1 · F01 | RegistrarDispositivoCommand, HabilitarDispositivoCommand, ActualizarObservacionesCommand, CorregirDispositivoCommand | ListarDisponiblesQuery, ObtenerDispositivoPorImeiQuery, ConsultarDispositivoQuery | RF01–03, RF07–09. D01, D03, D10. |
 | 2 · F02 | RegistrarEmpleadoCommand, DesactivarEmpleadoCommand, RegistrarLineaCommand, AsignarLineaCommand, DesasignarLineaCommand, CambiarUsoLineaCommand, CambiarPlanCommand | ConsultarLineasEmpleadoQuery, ConsultarHistorialLineaQuery | RF04–06. D02. |
-| 3 · F03 | RegistrarEntregaCommand, RegistrarDespachoCommand | ConsultarEntregaQuery, ListarEntregasQuery | RF03–08. D02, D05. |
+| 3 · F03 | RegistrarEntregaCommand, RegistrarDespachoCommand, RegistrarRecepcionCommand | ConsultarEntregaQuery, ListarEntregasQuery | RF03–08. D02, D05. |
 | 4 · F07 | Ninguno | ConsultarHistorialQuery, BuscarGestionesQuery | RF07, RF09–10. D10. |
 | 5 · F04 | RegistrarDevolucionCommand, RegistrarResultadoAnteriorCommand | ListarDevolucionesPendientesQuery | RF03, RF05–09. D09. |
 | 6 · F05 | IniciarReparacionCommand, ActualizarGestionReparacionCommand, RegistrarPrestamoCommand, ResolverReparacionCommand, CerrarPrestamoCommand | ConsultarReparacionQuery, ListarReparacionesQuery | RF03–08. D01, D04, D06. |

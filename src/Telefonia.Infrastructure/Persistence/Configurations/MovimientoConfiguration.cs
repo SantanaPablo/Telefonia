@@ -6,6 +6,7 @@ internal sealed class MovimientoConfiguration : IEntityTypeConfiguration<Movimie
     {
         b.ToTable("Movimiento");
         b.HasKey(x => x.Id);
+        b.HasOne(x => x.Entrega).WithMany().HasForeignKey(x => x.EntregaId);
         b.HasOne(x => x.Dispositivo).WithMany(x => x.Movimientos).HasForeignKey(x => x.DispositivoId);
         b.HasOne<Usuario>().WithMany().HasForeignKey(x => x.UsuarioId);
         b.HasIndex(x => new { x.DispositivoId, x.FechaUtc });

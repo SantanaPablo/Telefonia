@@ -5,7 +5,8 @@ internal sealed class DispositivoRepository(AppDbContext db) : IDispositivoRepos
     public void Agregar(Dispositivo dispositivo) => db.Add(dispositivo);
 
     public Task<Dispositivo?> ParaActualizarAsync(long id, CancellationToken ct) =>
-        db.Set<Dispositivo>().Include(x => x.Modelo).ThenInclude(x => x.Marca)
+        db.Set<Dispositivo>().Include(x => x.Asignaciones).ThenInclude(x => x.Empleado)
+            .Include(x => x.Usos).ThenInclude(x => x.Linea).AsSplitQuery().Include(x => x.Modelo).ThenInclude(x => x.Marca)
             .Include(x => x.Movimientos).SingleOrDefaultAsync(x => x.Id == id, ct);
 
     public async Task<HashSet<string>> OcupadosAsync(string[] imeis, CancellationToken ct)

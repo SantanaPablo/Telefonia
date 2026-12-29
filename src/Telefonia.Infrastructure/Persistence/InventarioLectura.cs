@@ -3,7 +3,9 @@ namespace Telefonia.Infrastructure.Persistence;
 internal sealed class InventarioLectura(AppDbContext db) : IInventarioLectura
 {
     private IQueryable<Dispositivo> Fichas => db.Set<Dispositivo>().AsNoTracking()
-        .Include(x => x.Modelo).ThenInclude(x => x.Marca)
+        .Include(x => x.Asignaciones.Where(y => y.Hasta == null)).ThenInclude(x => x.Empleado)
+        .Include(x => x.Usos.Where(y => y.Hasta == null)).ThenInclude(x => x.Linea)
+        .AsSplitQuery().Include(x => x.Modelo).ThenInclude(x => x.Marca)
         .Include(x => x.Movimientos.OrderByDescending(m => m.FechaUtc).ThenByDescending(m => m.Id).Take(1));
 
     public Task<Dispositivo?> BuscarAsync(long? id, string? imei, CancellationToken ct) =>
@@ -35,6 +37,9 @@ internal sealed class InventarioLectura(AppDbContext db) : IInventarioLectura
     }
 
     public Task<List<Movimiento>> HistorialAsync(long id, CancellationToken ct) =>
-        db.Set<Movimiento>().AsNoTracking().Where(x => x.DispositivoId == id)
+        db.Set<Movimiento>().AsNoTrackingWithIdentityResolution().AsSplitQuery()
+            .Include(x => x.Dispositivo).ThenInclude(x => x.Asignaciones)
+            .Include(x => x.Dispositivo).ThenInclude(x => x.Usos).ThenInclude(x => x.Linea)
+            .Include(x => x.Entrega).ThenInclude(x => x!.Linea).Where(x => x.DispositivoId == id)
             .OrderBy(x => x.FechaUtc).ThenBy(x => x.Id).ToListAsync(ct);
 }

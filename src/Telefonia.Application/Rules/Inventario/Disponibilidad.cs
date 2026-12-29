@@ -31,15 +31,38 @@ public static class Disponibilidad
         if (Permisos.PuedeGestionar(actor))
         {
             acciones.Add("EditarObservaciones");
+            if (Admite(estado, uso, Modalidad.Entrega)) acciones.Add("RegistrarEntrega");
+            if (Admite(estado, uso, Modalidad.Prestamo)) acciones.Add("RegistrarPrestamo");
             if (estado == EstadoEquipo.EnRevision) acciones.Add("Habilitar");
         }
+        var vigente = d.Asignaciones.SingleOrDefault(x => x.Hasta == null);
+        var responsable = vigente?.Empleado;
+        var numeros = d.Usos.Where(x => x.Hasta == null).Select(x => x.Linea.Numero).Order().ToArray();
         return new(d.Id, Catalogos.Proyectar(d.Modelo), d.ImeiPrincipal, d.ImeiSecundario,
             (PropietarioEquipo)d.Propietario, d.FechaClaro, (CondicionStock)d.CondicionStock, d.CondicionFisica,
             uso, estado, d.Observaciones, estado == EstadoEquipo.Disponible ? actual?.Motivo : null,
-            d.Version, Admite(estado, uso, Modalidad.Entrega), Admite(estado, uso, Modalidad.Prestamo), acciones.ToArray());
+            d.Version, Admite(estado, uso, Modalidad.Entrega), Admite(estado, uso, Modalidad.Prestamo), acciones.ToArray(),
+            vigente?.EmpleadoId, responsable == null ? null : $"{responsable.Nombre} {responsable.Apellido}",
+            (Modalidad?)vigente?.Modalidad, numeros, vigente?.Modalidad == (byte)Modalidad.Prestamo);
     }
 
     public static MovimientoDto Proyectar(Movimiento m) => new(m.Id, m.OperacionId,
         DateTime.SpecifyKind(m.FechaUtc, DateTimeKind.Utc), m.Tipo, m.Motivo,
-        (EstadoEquipo?)m.EstadoAnterior, (EstadoEquipo)m.EstadoNuevo);
+        (EstadoEquipo?)m.EstadoAnterior, (EstadoEquipo)m.EstadoNuevo, m.EntregaId, m.Entrega?.Sd,
+        m.Tipo == "Despacho" ? null : m.Entrega?.EmpleadoId,
+        m.DispositivoId == m.Entrega?.DispositivoId ? m.Entrega.Linea?.Numero : null,
+        (Modalidad?)m.Entrega?.Modalidad, m.UsuarioId);
+
+    public static MovimientoDto Historial(Movimiento m, Usuario actor)
+    {
+        var responsable = m.Dispositivo.Asignaciones.SingleOrDefault(x =>
+            Lineas.Vigencias.Vigente(x.Desde, x.Hasta, m.FechaUtc));
+        var numeros = m.Dispositivo.Usos.Where(x => Lineas.Vigencias.Vigente(x.Desde, x.Hasta, m.FechaUtc))
+            .Select(x => x.Linea.Numero).Order().ToArray();
+        return Proyectar(m) with
+        {
+            EmpleadoId = responsable?.EmpleadoId, Modalidad = (Modalidad?)responsable?.Modalidad,
+            OperadorId = Permisos.PuedeGestionar(actor) ? m.UsuarioId : null, LineasEnUso = numeros
+        };
+    }
 }

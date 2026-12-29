@@ -48,6 +48,15 @@ public static class Vigencias
             throw new Rechazo(Motivo.Invalido, "Indicá equipo propio o dispositivo de inventario.");
     }
 
+    public static void ValidarEquipoReceptor(Dispositivo? equipo, long empleadoId)
+    {
+        if (equipo == null) throw Falta("el dispositivo");
+        if (equipo.EstadoOperativo == (byte)EstadoEquipo.EnTransito)
+            throw Conflicto("El dispositivo está en tránsito.");
+        if (equipo.Asignaciones.Any(x => x.Hasta == null && x.EmpleadoId != empleadoId))
+            throw Conflicto("El dispositivo está a cargo de otro empleado.");
+    }
+
     public static void ValidarTitular(Empleado? empleado)
     {
         if (empleado == null) throw Falta("el empleado");
